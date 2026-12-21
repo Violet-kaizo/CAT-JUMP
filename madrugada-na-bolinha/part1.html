@@ -1,0 +1,400 @@
+<title>Madrugada na Bolinha</title>
+<meta name="claude:search" content="Fan game 3D de terror numa pizzaria à noite, no estilo de jogos de sobreviver até as seis da manhã. Seis noites com mecânicas diferentes: escritório com crocodilo na porta, rato na ventilação e aranha nas câmeras; sala de partes e serviços com coelho, raposa e coruja; porão em primeira pessoa; chefão urso; e a luta final contra o dono. Minigames de fim de noite com bolos escondidos, vários finais e controles de toque para celular.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Share+Tech+Mono&display=swap">
+<style>
+/* Layout: o palco 3D ocupa a tela dentro de uma moldura escura. HUD sobreposto: relógio no canto, alertas à direita, ferramentas embaixo. */
+:root{
+  --bg:#07080d;
+  --panel:rgba(12,14,22,.82);
+  --line:#2c3040;
+  --ink:#e9e4d8;
+  --dim:#8d90a0;
+  --neon:#ff4f8b;
+  --amber:#ffb347;
+  --warn:#ff4a3d;
+  --ok:#53e0a0;
+  --cyan:#43e0d0;
+  --display:'Bungee','Impact','Arial Black',sans-serif;
+  --mono:'Share Tech Mono','Consolas','Courier New',monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:15px;
+  padding-block:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-touch-callout:none;
+}
+.stage{
+  --sl:max(16px,env(safe-area-inset-left,0px));--sr:max(16px,env(safe-area-inset-right,0px));
+  position:relative;height:100%;min-height:0;overflow:hidden;overflow:clip;
+  border-radius:14px;border:2px solid var(--line);background:#000;
+  box-shadow:0 0 0 4px #0c0d14,0 18px 60px rgba(0,0,0,.7);
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fx{position:absolute;inset:0;pointer-events:none}
+.vignette{background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.72) 100%)}
+.noise{
+  opacity:.07;mix-blend-mode:screen;animation:grain .6s steps(4) infinite;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@keyframes grain{0%{background-position:0 0}25%{background-position:-40px 20px}50%{background-position:30px -50px}75%{background-position:-20px -10px}100%{background-position:0 0}}
+.flash{opacity:0;transition:opacity .12s}
+.flash.on{opacity:1}
+#hideVeil{background:#000;opacity:0;transition:opacity .35s}
+#hideVeil.on{opacity:.42}
+
+/* HUD */
+.hud{position:absolute;inset:0;pointer-events:none;padding:14px}
+.hud>*{pointer-events:auto}
+.tl{position:absolute;top:14px;left:var(--sl);display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 8px #000}
+#clock{font-family:var(--display);font-size:clamp(1.6rem,4.4vw,2.6rem);line-height:1;letter-spacing:.02em;color:var(--ink)}
+#nightLbl{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.tr{position:absolute;top:14px;right:var(--sr);display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.alerts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{
+  padding:3px 9px;border:2px solid var(--line);border-radius:8px;background:var(--panel);
+  font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+}
+.chip.on{border-color:var(--warn);color:#fff;background:rgba(150,20,16,.8);animation:blink .7s steps(2) infinite}
+@keyframes blink{50%{opacity:.45}}
+.flashinfo{display:flex;align-items:center;gap:8px;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#pips{display:flex;gap:5px}
+#pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--amber);background:transparent}
+#pips i.on{background:var(--amber)}
+.flashinfo.broken{color:var(--warn)}
+.flashinfo.broken #pips i{border-color:var(--warn);background:var(--warn)}
+.bar{position:absolute;left:var(--sl);right:var(--sr);bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+
+/* botões */
+.btn{
+  font-family:var(--display);font-size:.95rem;letter-spacing:.04em;color:var(--ink);
+  background:var(--panel);border:2px solid var(--line);border-radius:10px;
+  padding:9px 15px;cursor:pointer;backdrop-filter:blur(4px);touch-action:manipulation;
+  transition:transform .08s,border-color .15s,background .15s;
+}
+@media (hover:hover){.btn:hover{border-color:var(--amber)}}
+.btn:active{transform:translateY(2px)}
+.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.go{background:var(--neon);border-color:var(--neon);color:#190812;font-size:1.15rem;padding:12px 26px}
+@media (hover:hover){.btn.go:hover{filter:brightness(1.1)}}
+.btn.alt{background:transparent}
+.btn.danger{background:rgba(160,22,16,.88);border-color:var(--warn);color:#fff;font-size:1.25rem;padding:13px 28px;animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.kbd{font-family:var(--mono);font-size:.7rem;opacity:.6;margin-left:6px;letter-spacing:.08em}
+@media (hover:none){.kbd{display:none}}
+#bossBar{position:absolute;left:50%;top:calc(46px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(54vw,420px);text-align:center;pointer-events:none;z-index:3}
+#bossBar b{display:block;font:400 .74rem 'Bungee','Impact',sans-serif;letter-spacing:.18em;color:#ffb27a;text-shadow:0 2px 0 #000;margin-bottom:4px;text-transform:uppercase}
+#bossBar .trk{height:11px;border:2px solid #ff7a3a;background:rgba(20,6,2,.82);border-radius:2px;overflow:hidden}
+#bossBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b81a0e,#ff8a2a);transition:width .25s}
+.admchip{align-self:flex-start;margin-top:6px;padding:2px 9px;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;color:var(--cyan);border-color:rgba(67,224,208,.45);background:rgba(8,16,18,.7)}
+.stage.touch .admchip{min-height:34px}
+.btn .meter{display:inline-block;width:64px;height:8px;border:1px solid #fff;margin-left:10px;vertical-align:middle;border-radius:2px;overflow:hidden}
+.btn .meter i{display:block;height:100%;width:0;background:#fff}
+#btnDoor:not([hidden]),#btnBreaker:not([hidden]){display:inline-flex;align-items:center}
+.doorbar{position:absolute;left:0;right:0;bottom:74px;display:flex;justify-content:center}
+
+/* aviso contextual */
+#toast{
+  position:absolute;left:50%;top:18%;transform:translateX(-50%);max-width:min(560px,86%);
+  padding:10px 16px;border:2px solid var(--amber);border-radius:10px;background:rgba(10,10,16,.88);
+  text-align:center;font-size:.95rem;line-height:1.35;opacity:0;transition:opacity .25s;pointer-events:none;
+}
+#toast.on{opacity:1}
+#toast.bad{border-color:var(--warn)}
+
+/* monitor de câmeras */
+#monitor{position:absolute;inset:0;pointer-events:none}
+#monitor>*{pointer-events:auto}
+#monitor>.scan,#monitor>.camtint,#monitor>#cracks{pointer-events:none}
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.camtint{position:absolute;inset:0;pointer-events:none;background:rgba(40,120,90,.12);mix-blend-mode:screen}
+.cambar{position:absolute;top:14px;left:var(--sl);display:flex;align-items:center;gap:10px;font-size:.95rem;letter-spacing:.1em;text-shadow:0 1px 6px #000}
+.rec{width:12px;height:12px;border-radius:50%;background:var(--warn);animation:blink 1s steps(2) infinite}
+.cammap{position:absolute;right:var(--sr);bottom:14px;display:grid;grid-template-columns:repeat(2,auto);gap:6px;padding:8px;background:var(--panel);border:2px solid var(--line);border-radius:10px}
+.cammap .btn{padding:7px 10px;font-size:.78rem}
+.cammap .btn.here{border-color:var(--ok);color:var(--ok)}
+.cammap .btn.bad{border-color:var(--warn);color:var(--warn)}
+.shockbox{position:absolute;left:var(--sl);bottom:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.shockbox .btn{border-color:var(--cyan);color:var(--cyan);font-size:1.05rem}
+.shockbox .btn.ready{background:rgba(30,160,150,.25)}
+.meter{width:170px;height:9px;border:2px solid var(--line);border-radius:6px;overflow:hidden;background:#0a0b11}
+.meter>i{display:block;height:100%;width:0;background:var(--cyan)}
+#camWarn{
+  position:absolute;top:52px;left:var(--sl);max-width:62%;padding:6px 10px;border:2px solid var(--warn);border-radius:8px;
+  background:rgba(120,14,10,.85);font-size:.85rem;letter-spacing:.06em;animation:blink .8s steps(2) infinite;
+}
+#camBroken{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#0b0d12;pointer-events:none}
+#camBroken>*{pointer-events:auto}
+#camBroken h3{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,5vw,2.4rem);color:var(--warn)}
+#camBroken p{margin:0;color:var(--dim)}
+#camBroken .meter{margin:0 auto;width:220px}
+#cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+
+/* minigame do trinco */
+#lock{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.62);padding:16px}
+.lockcard{width:100%;max-width:340px;padding:18px 18px 16px;text-align:center;background:#10131c;border:2px solid var(--warn);border-radius:14px;box-shadow:0 0 40px rgba(255,74,61,.35)}
+.lockcard h2{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:1.5rem;color:var(--warn)}
+.lockcard p{margin:0 0 10px;color:var(--dim);font-size:.85rem;line-height:1.35}
+#lockDial{width:min(220px,60vw,46vh);height:auto;display:block;margin:0 auto 10px;touch-action:manipulation}
+.lockpips{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.lockpips i{width:26px;height:10px;border-radius:5px;background:#2a2e3c}
+.lockpips i.on{background:var(--ok)}
+.lockcard .meter{width:100%;margin-bottom:12px}
+.lockcard .meter>i{background:var(--warn)}
+
+/* cartões */
+.overlay{position:absolute;inset:0;display:grid;place-items:start center;padding:16px;background:rgba(3,4,8,.8);overflow:auto}
+.card{width:100%;max-width:560px;margin-block:auto;padding:22px;background:#0e1018;border:2px solid var(--line);border-radius:14px;text-align:left}
+.logo{
+  margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:clamp(2rem,7vw,3.2rem);line-height:1.02;
+  color:var(--neon);text-shadow:0 0 6px rgba(255,79,139,.9),0 0 26px rgba(255,79,139,.55);text-wrap:balance;
+}
+.sub{margin:0 0 14px;color:var(--dim);font-size:.9rem;letter-spacing:.04em}
+.threats{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.threats li{display:grid;grid-template-columns:14px 1fr;gap:10px;align-items:start;font-size:.88rem;line-height:1.35}
+.threats li::before{content:"";width:10px;height:10px;margin-top:.3em;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.threats b{font-family:var(--display);font-weight:400;letter-spacing:.03em;color:var(--c)}
+.keys{margin:0 0 14px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--dim);font-size:.8rem;line-height:1.5}
+.keys b{color:var(--ink);font-weight:400}
+.nightwrap{margin-bottom:14px}
+.nights{display:flex;flex-wrap:nowrap;gap:6px;margin-bottom:6px}
+.cakeinfo{margin:0;color:var(--dim);font-size:.78rem;line-height:1.35;min-height:1.1em}
+.cakeinfo b{color:var(--amber);font-weight:400}
+.night{font-family:var(--display);font-size:.9rem;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:9px;padding:7px 4px;flex:1 1 0;min-width:0;white-space:nowrap;cursor:pointer}
+.night[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.night:disabled{opacity:.4;cursor:not-allowed}
+.night:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h2.big{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,6vw,2.6rem);color:var(--warn);line-height:1.05}
+h2.big.win{color:var(--ok)}
+.card p{margin:0 0 14px;line-height:1.45}
+
+.stage.cam .tl{display:none}
+.icon{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%}
+.icon svg{width:16px;height:16px;fill:currentColor}
+#xhair{opacity:0;transition:opacity .15s}
+#xhair::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid rgba(255,214,120,.75);border-radius:50%}
+#xhair::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(255,214,120,.9)}
+.stage.touch.lit #xhair{opacity:1}
+.k-touch,.tip-land{display:none}
+.tip-land{margin:-4px 0 14px;color:var(--amber);font-size:.8rem;line-height:1.4}
+.stage.touch .k-touch,.stage.touch .tip-land{display:block}
+.stage.touch .k-desk{display:none}
+.stage.touch .btn{min-height:46px}
+.stage.touch .night{min-height:44px}
+.stage.touch .bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stage.touch .bar .btn{padding:0 2px;font-size:clamp(.66rem,3vw,.85rem);white-space:nowrap}
+.stage.touch .icon{width:44px;height:44px;min-height:0}
+.stage.touch .cammap .btn{min-height:44px}
+.stage.touch #btnHit{width:100%;min-height:58px}
+.stage.touch #btnReboot{min-height:54px}
+@media (pointer:coarse){
+  .btn{backdrop-filter:none}
+  .noise{animation:none;opacity:.05}
+}
+/* celular: o palco ocupa a tela inteira, sem moldura */
+@media (max-width:700px),(max-height:520px){
+  body{padding-block:0}
+  .stage{border-radius:0;border:0;box-shadow:none;margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)))}
+}
+@media (max-width:560px){
+  .btn{padding:8px 11px;font-size:.85rem}
+  .bar{gap:6px}
+  .bar .btn{padding:8px 8px;font-size:.8rem}
+  .btn.danger{font-size:1.05rem;padding:11px 18px}
+  .alerts{flex-direction:column;align-items:flex-end;gap:4px}
+  .doorbar{bottom:72px}
+  .cammap{bottom:72px}
+  .shockbox{bottom:72px}
+  .cambar{font-size:.8rem;gap:8px;flex-wrap:wrap;max-width:60%}
+  .stage.cam .tr{top:62px}
+  #toast{top:32%}
+}
+/* celular deitado: botões na lateral, cartões em duas colunas */
+@media (orientation:landscape) and (max-height:520px){
+  .alerts{flex-direction:row;align-items:center;gap:6px}
+  .bar,.stage.touch .bar{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-end;gap:6px;left:auto;right:var(--sr);bottom:12px;width:128px}
+  .bar .btn,.stage.touch .bar .btn{min-height:42px;font-size:.8rem;padding:0 6px}
+  .doorbar{bottom:12px}
+  .cammap{right:auto;left:50%;transform:translateX(-50%);bottom:12px;grid-template-columns:repeat(4,auto)}
+  .shockbox{bottom:12px}
+  .stage.cam .tr{top:14px}
+  .cambar{font-size:.9rem;max-width:none;flex-wrap:nowrap}
+  #camWarn{top:46px}
+  #toast{top:auto;bottom:86px;max-width:min(460px,50%)}
+  .lockcard{max-width:600px;display:grid;grid-template-columns:min(46vh,210px) 1fr;column-gap:20px;text-align:left;align-items:center;padding:14px 18px}
+  .lockcard>svg{grid-column:1;grid-row:1/span 5;margin:0}
+  .lockcard>:not(svg){grid-column:2}
+  .lockcard h2{font-size:1.3rem}
+  .lockcard p{margin-bottom:8px}
+  #lockDial{width:100%}
+  .card{padding:12px 18px}
+  .threats{gap:5px;margin-bottom:10px}
+  .threats li{font-size:.8rem;line-height:1.3}
+  .logo{font-size:clamp(1.5rem,5vw,2.2rem)}
+  #ovTitle .card{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;max-width:780px;align-items:start}
+  #ovTitle .logo{grid-column:1;grid-row:1}
+  #ovTitle .sub{grid-column:1;grid-row:2}
+  #ovTitle .nightwrap{grid-column:1;grid-row:3}
+  #ovTitle .row{grid-column:1;grid-row:4}
+  #ovTitle .threats{grid-column:2;grid-row:1/span 2}
+  #ovTitle .keys{grid-column:2;grid-row:3/span 2;align-self:start}
+  #ovTitle .tip-land{display:none!important}
+}
+
+/* cutscenes do clarão */
+#cineBars i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .22s cubic-bezier(.2,.8,.2,1)}
+#cineBars i:first-child{top:0}
+#cineBars i:last-child{bottom:0}
+#cineBars.on i{height:9%}
+#burst,#glare{opacity:0;overflow:hidden}
+#burst{background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.96) 0,rgba(190,240,255,.55) 14%,rgba(255,255,255,0) 58%);mix-blend-mode:screen}
+#burst.go{animation:cburst .6s ease-out}
+@keyframes cburst{0%{opacity:0;transform:scale(.7)}10%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+#glare::before{content:"";position:absolute;left:var(--px,50%);top:var(--py,50%);width:min(78vw,560px);aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;
+  background:radial-gradient(circle,#fff 0,rgba(255,244,200,.75) 7%,rgba(255,240,180,0) 38%),linear-gradient(90deg,transparent,rgba(255,255,255,.95) 50%,transparent) center/100% 3px no-repeat,linear-gradient(0deg,transparent,rgba(255,255,255,.9) 50%,transparent) center/3px 100% no-repeat,linear-gradient(45deg,transparent 46%,rgba(255,255,255,.55) 50%,transparent 54%),linear-gradient(-45deg,transparent 46%,rgba(255,255,255,.55) 50%,transparent 54%);mix-blend-mode:screen}
+#glare.go::before{animation:cglare .76s ease-out}
+@keyframes cglare{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}14%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35) rotate(28deg)}}
+#cineText{display:grid;align-content:start;justify-items:center;padding-top:20%;font:400 clamp(34px,11vw,92px)/1 'Bungee','Impact',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 0 22px var(--tc,#9fe8ff),0 5px 0 #000;opacity:0}
+#cineText.go{animation:ctext .9s ease-out}
+@keyframes ctext{0%{opacity:0;transform:scale(2.3) rotate(-7deg)}12%{opacity:1;transform:scale(1) rotate(-4deg)}72%{opacity:1;transform:scale(1.04) rotate(-4deg)}100%{opacity:0;transform:scale(1.12) rotate(-4deg)}}
+#gl.zapfx{animation:zapfx .75s steps(9)}
+@keyframes zapfx{0%{filter:brightness(5) saturate(0)}18%{filter:invert(1) hue-rotate(120deg)}36%{filter:brightness(2.4) contrast(1.4)}56%{filter:invert(1)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){#cineText.go,#burst.go,#glare.go::before,#gl.zapfx{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){
+  .noise,.rec,.chip.on,.btn.danger,#camWarn{animation:none}
+}
+/* ---- cenários (sets): o HUD do escritório some fora dele; cada cenário injeta o próprio HUD em .sethud ---- */
+#stage:not([data-set="office"]) :is(.alerts,#flashInfo,.doorbar,#bossBar,#btnLight,#btnCam,#btnHide,#monitor,#lock,#camBroken,#camWarn,#xhair){display:none!important}
+#stage:not([data-set="office"]) .bar{grid-template-columns:1fr}
+.sethud{position:absolute;inset:0;pointer-events:none;z-index:6;padding:14px;padding-left:max(14px,var(--sl,0px));padding-right:max(14px,var(--sr,0px))}
+.sethud>*{pointer-events:auto}
+.sethud[hidden]{display:none!important}
+@media (max-width:520px) and (orientation:portrait){.stage .svhud .svtop{margin-top:112px!important}.stage .bshud .top{top:112px!important}.stage .fnhud{padding-top:112px!important}}
+.nightwrap .night{font-size:1rem}
+</style>
+
+<main class="stage" id="stage" data-set="office">
+  <canvas id="gl" aria-label="Escritório da pizzaria em 3D. Mova o ponteiro para olhar e mirar a lanterna."></canvas>
+  <div class="fx vignette"></div>
+  <div class="fx noise"></div>
+  <div class="fx flash" id="flash"></div>
+  <div class="fx" id="burst"></div>
+  <div class="fx" id="glare"></div>
+  <div class="fx" id="cineBars"><i></i><i></i></div>
+  <div class="fx" id="cineText"></div>
+  <div class="fx" id="hideVeil"></div>
+  <div class="fx" id="xhair"></div>
+
+  <div class="hud" id="hud">
+    <div class="tl"><div id="clock">12 AM</div><div id="nightLbl">Noite 1</div><button class="btn admchip" id="btnAdmHud" type="button" aria-label="Abrir painel de ADM">ADM</button></div>
+    <div class="tr">
+      <button class="btn icon" id="btnPause" type="button" aria-label="Pausar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.4" height="12" rx="1"/><rect x="9.6" y="2" width="3.4" height="12" rx="1"/></svg></button>
+      <div class="alerts" aria-live="polite">
+        <span class="chip" id="alDoor">Porta</span>
+        <span class="chip" id="alVent">Ventilação</span>
+        <span class="chip" id="alCam">Câmeras</span>
+        <span class="chip" id="alE">Coelho</span>
+        <span class="chip" id="alR">Raposa</span>
+        <span class="chip" id="alL">Apagão</span>
+        <span class="chip" id="alB">Chefão</span>
+      </div>
+      <div class="flashinfo" id="flashInfo"><span id="flashLbl">Lanterna</span><span id="pips"><i></i><i></i><i></i></span></div>
+    </div>
+    <div class="doorbar"><button class="btn danger" id="btnDoor" type="button" hidden>Fechar a porta <span class="kbd">E</span></button><button class="btn danger" id="btnBreaker" type="button" hidden>Disjuntor <span class="kbd">B</span><span class="meter"><i id="brkFill"></i></span></button></div>
+    <div id="bossBar" hidden><b id="bossName">Bolinhão</b><div class="trk"><i id="bossHp"></i></div></div>
+    <div class="bar">
+      <button class="btn" id="btnLight" type="button" aria-pressed="false">Lanterna<span class="kbd">F</span></button>
+      <button class="btn" id="btnCam" type="button" aria-pressed="false">Câmeras<span class="kbd">C</span></button>
+      <button class="btn" id="btnHide" type="button" aria-pressed="false">Esconder<span class="kbd">Espaço</span></button>
+      <button class="btn alt" id="btnSound" type="button" aria-pressed="true">Som</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <div id="monitor" hidden>
+    <div class="camtint"></div>
+    <svg id="cracks" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#e8f6ff" stroke-width=".35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M62 24 L48 30 L34 22 L20 28 L8 12"/><path d="M48 30 L52 44 L40 52 L44 60"/><path d="M48 30 L64 40 L80 36 L96 48"/>
+        <path d="M62 24 L70 10 L84 6 L92 0"/><path d="M34 22 L30 8 L22 0"/><path d="M64 40 L70 54 L66 60"/>
+      </g>
+    </svg>
+    <div class="scan"></div>
+    <div class="cambar"><span class="rec"></span><span id="camName">CAM 1</span><span id="camTime"></span></div>
+    <div id="camWarn" hidden>Algo está mexendo na lente!</div>
+    <div class="shockbox">
+      <button class="btn" id="btnShock" type="button">Choque<span class="kbd">Enter</span></button>
+      <div class="meter" aria-label="Carga do choque"><i id="charge"></i></div>
+    </div>
+    <div class="cammap" id="camMap"></div>
+    <div id="camBroken" hidden>
+      <h3>Sem sinal</h3>
+      <p>A lente foi quebrada.</p>
+      <button class="btn" id="btnReboot" type="button">Reiniciar câmera</button>
+      <div class="meter"><i id="rebootBar" style="background:var(--ok)"></i></div>
+    </div>
+  </div>
+
+  <div id="lock" hidden>
+    <div class="lockcard">
+      <h2>Trinco</h2>
+      <p>Aperte quando a agulha passar pela faixa verde. Acerte 3 vezes antes que a porta abra.</p>
+      <svg id="lockDial" viewBox="-110 -110 220 220" aria-label="Disco do trinco">
+        <circle r="96" fill="#0b0d14" stroke="#2c3040" stroke-width="6"/>
+        <path id="lockArc" d="" fill="none" stroke="#53e0a0" stroke-width="18" stroke-linecap="butt"/>
+        <g id="lockTicks" stroke="#4a4f63" stroke-width="3"></g>
+        <g id="lockNeedle"><line x1="0" y1="8" x2="0" y2="-88" stroke="#ff4a3d" stroke-width="5" stroke-linecap="round"/></g>
+        <circle r="9" fill="#e9e4d8"/>
+      </svg>
+      <div class="lockpips" id="lockPips"><i></i><i></i><i></i></div>
+      <div class="meter" aria-label="Quanto a porta já abriu"><i id="lockGrip"></i></div>
+      <button class="btn go" id="btnHit" type="button">Travar <span class="kbd">Espaço</span></button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovTitle">
+    <div class="card">
+      <h1 class="logo">Madrugada na Bolinha</h1>
+      <p class="sub">Pizzaria Bolinha. Turno da noite, das 12 às 6 da manhã.</p>
+      <ul class="threats">
+        <li style="--c:#ffd23f"><span><b>Noites 1 e 2</b>, sala de segurança: Jorjão segura a porta, Queijinho vem pela ventilação e Teia quebra as câmeras.</span></li>
+        <li style="--c:#43e0d0"><span><b>Noite 3</b>, partes e serviços: um computador, o coelho no canto, a raposa na porta de ferro e a coruja nos fusíveis.</span></li>
+        <li style="--c:#ff4a3d"><span><b>Noite 4</b>, porão: organize as caixas e vigie os olhos na porta.</span></li>
+        <li style="--c:#ff7a1a"><span><b>Noite 5</b>: o chefão Bolinhão. <b>Noite 6</b>: só abre com os 5 bolos.</span></li>
+      </ul>
+      <p class="keys k-desk"><b>Mouse</b> olha e mira. <b>F</b> lanterna. <b>C</b> câmeras. <b>Espaço</b> esconde. <b>E</b> fecha a porta. <b>B</b> disjuntor. <b>Enter</b> choque. Luz na cara do Jorjão afrouxa a porta. <b>1 a 4</b> trocam a câmera. <b>Esc</b> pausa.</p>
+      <p class="keys k-touch"><b>Arraste</b> a tela para olhar. A lanterna mira no centro. Toque em <b>Lanterna</b>, <b>Câmeras</b> e <b>Esconder</b>. Se a porta for agarrada, toque em <b>Fechar a porta</b> ou aponte a lanterna para o Jorjão.</p>
+      <p class="tip-land">Dica: deite o celular para ver mais da sala.</p>
+      <div class="nightwrap"><div class="nights" id="nights" role="group" aria-label="Escolha a noite"></div><p class="cakeinfo" id="cakeInfo"></p></div>
+      <div class="row"><button class="btn go" id="btnStart" type="button">Começar o turno</button><button class="btn alt" id="btnLore" type="button">Arquivos</button><button class="btn alt" id="btnAdm" type="button" aria-label="Abrir painel de ADM">ADM</button><button class="btn alt fsbtn" type="button" hidden>Tela cheia</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovEnd" hidden>
+    <div class="card">
+      <h2 class="big" id="endTitle">Fim de jogo</h2>
+      <p id="endText"></p>
+      <div class="row" id="endBtns"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovPause" hidden>
+    <div class="card">
+      <h2 class="big win">Pausado</h2>
+      <p>O turno espera por você.</p>
+      <div class="row"><button class="btn go" id="btnResume" type="button">Continuar</button><button class="btn alt" id="btnQuit" type="button">Menu</button><button class="btn alt fsbtn" type="button" hidden>Tela cheia</button></div>
+    </div>
+  </div>
+</main>
