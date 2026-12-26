@@ -9,19 +9,19 @@ const NIGHTS=[
     intro:'Noite 2. A mesma sala, mais rápidos. Porta, ventilação e câmeras.',
     jGap:[10,15],hold:12,qFirst:[24,34],qGap:[26,38],spot:4.4,scan:9,tFirst:[12,18],tGap:[14,22],tBreak:8,lockSpeed:3.0,lockW:.62},
   /* noite 3: partes e serviços (cenário 'service': coelho, raposa, coruja e fusíveis) */
-  {name:'Partes e serviços',set:'service',en:{},dur:300,
-    intro:'Noite 3. Partes e serviços. Vigie o computador e olhe para trás de vez em quando.'},
-  /* noite 4: porão (cenário 'basement': caixas e os olhos na porta) */
-  {name:'Porão',set:'basement',en:{},dur:300,
-    intro:'Noite 4. Porão. Organize as caixas. Olhos vermelhos: lanterna. Olhos brancos: feche a porta.'},
+  {name:'A Oficina',set:'service',en:{},dur:300,
+    intro:'Noite 3. A Oficina. Conserte peças para o relógio andar.'},
+  /* noite 4: sonho (cenário 'basement': pizzaria gigante, chave e Breu) */
+  {name:'Sonho',set:'basement',en:{},dur:300,
+    intro:'Noite 4. Um sonho. Acenda as 3 luzes, pegue a chave e fuja.'},
   /* noite 5: chefão Bolinhão, na sala de segurança */
   {name:'Chefão',set:'office',en:{b:1},dur:330,
     intro:'Noite 5. Chefão: Bolinhão. Sobreviva e derrube ele.',
     jGap:[7,11],hold:7.5,qFirst:[10,16],qGap:[18,28],spot:4.2,scan:9,tFirst:[6,10],tGap:[7,11],tBreak:6.5,lockSpeed:3.6,lockW:.5,
     bossHp:100,bGap:[7,10],bRoar:2.4,bStage:2.6,bTaps:6,bHitRoar:15,bHitCharge:13,bHitDark:9},
   /* noite 6: o dono (cenário 'final'). Só abre com os 5 bolos. */
-  {name:'O dono',set:'final',en:{},dur:360,checkpointAt:300,
-    intro:'Noite 6. O dono. Duas portas. Tudo o que você aprendeu, numa noite só.'}
+  {name:'A última festa',set:'final',en:{},dur:360,checkpointAt:300,
+    intro:'Noite 6. Monte o bolo do Dono: cinco fatias.'}
 ];
 const NIGHT_BOSS=4, NIGHT_FINAL=5;
 const HOURS=['12 AM','1 AM','2 AM','3 AM','4 AM','5 AM','6 AM'];

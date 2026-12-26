@@ -1,5 +1,5 @@
 <title>Madrugada na Bolinha</title>
-<meta name="claude:search" content="Fan game 3D de terror numa pizzaria à noite, no estilo de jogos de sobreviver até as seis da manhã. Seis noites com mecânicas diferentes: escritório com crocodilo na porta, rato na ventilação e aranha nas câmeras; sala de partes e serviços com coelho, raposa e coruja; porão em primeira pessoa; chefão urso; e a luta final contra o dono. Minigames de fim de noite com bolos escondidos, vários finais e controles de toque para celular.">
+<meta name="claude:search" content="Fan game 3D de terror numa pizzaria à noite, no estilo de sobreviver até as seis da manhã. Seis noites diferentes: sala de segurança com crocodilo, rato e aranha; oficina com marionete, toupeira e palhaço na caixa; sonho em primeira pessoa numa pizzaria gigante; chefão urso; e a última festa contra o dono. Cinco minigames com bolos escondidos, vários finais e controles de toque para celular.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -280,7 +280,7 @@ h2.big.win{color:var(--ok)}
 .sethud{position:absolute;inset:0;pointer-events:none;z-index:6;padding:14px;padding-left:max(14px,var(--sl,0px));padding-right:max(14px,var(--sr,0px))}
 .sethud>*{pointer-events:auto}
 .sethud[hidden]{display:none!important}
-@media (max-width:520px) and (orientation:portrait){.stage .svhud .svtop{margin-top:112px!important}.stage .bshud .top{top:112px!important}.stage .fnhud{padding-top:112px!important}}
+@media (max-width:520px) and (orientation:portrait){.stage .svhud .svtop{margin-top:112px!important}.stage .bshud .top{top:112px!important}.stage .bshud .map{top:72px!important}.stage .fnhud{padding-top:112px!important}}
 .nightwrap .night{font-size:1rem}
 </style>
 
@@ -370,11 +370,11 @@ h2.big.win{color:var(--ok)}
       <p class="sub">Pizzaria Bolinha. Turno da noite, das 12 às 6 da manhã.</p>
       <ul class="threats">
         <li style="--c:#ffd23f"><span><b>Noites 1 e 2</b>, sala de segurança: Jorjão segura a porta, Queijinho vem pela ventilação e Teia quebra as câmeras.</span></li>
-        <li style="--c:#43e0d0"><span><b>Noite 3</b>, partes e serviços: um computador, o coelho no canto, a raposa na porta de ferro e a coruja nos fusíveis.</span></li>
-        <li style="--c:#ff4a3d"><span><b>Noite 4</b>, porão: organize as caixas e vigie os olhos na porta.</span></li>
-        <li style="--c:#ff7a1a"><span><b>Noite 5</b>: o chefão Bolinhão. <b>Noite 6</b>: só abre com os 5 bolos.</span></li>
+        <li style="--c:#43e0d0"><span><b>Noite 3</b>, a Oficina: conserte peças enquanto a Agulha desce do teto, a Xereta escuta e o Mola estoura nas suas costas.</span></li>
+        <li style="--c:#ff4a3d"><span><b>Noite 4</b>, o Sonho: acenda 3 estrelas, pegue a chave e fuja do Maestro. Os Convidados só andam quando você não olha.</span></li>
+        <li style="--c:#ff7a1a"><span><b>Noite 5</b>: o chefão Bolinhão. <b>Noite 6</b>, a última festa: só abre com os 5 bolos.</span></li>
       </ul>
-      <p class="keys k-desk"><b>Mouse</b> olha e mira. <b>F</b> lanterna. <b>C</b> câmeras. <b>Espaço</b> esconde. <b>E</b> fecha a porta. <b>B</b> disjuntor. <b>Enter</b> choque. Luz na cara do Jorjão afrouxa a porta. <b>1 a 4</b> trocam a câmera. <b>Esc</b> pausa.</p>
+      <p class="keys k-desk"><b>Mouse</b> olha e mira. <b>F</b> lanterna. <b>C</b> câmeras. <b>Espaço</b> esconde. <b>E</b> fecha a porta. <b>B</b> disjuntor. <b>Enter</b> choque. Luz na cara do Jorjão afrouxa a porta. <b>1 a 4</b> trocam a câmera. <b>Esc</b> pausa. Nas noites 3, 4 e 6 cada botão mostra a sua tecla.</p>
       <p class="keys k-touch"><b>Arraste</b> a tela para olhar. A lanterna mira no centro. Toque em <b>Lanterna</b>, <b>Câmeras</b> e <b>Esconder</b>. Se a porta for agarrada, toque em <b>Fechar a porta</b> ou aponte a lanterna para o Jorjão.</p>
       <p class="tip-land">Dica: deite o celular para ver mais da sala.</p>
       <div class="nightwrap"><div class="nights" id="nights" role="group" aria-label="Escolha a noite"></div><p class="cakeinfo" id="cakeInfo"></p></div>

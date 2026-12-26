@@ -295,6 +295,8 @@ function ambientFx(t){
 }
 function render(){
   const st=SETS[S.set];
+  /* a câmera é filha da cena do escritório: ao desenhar outra cena o three.js não atualiza a matriz dela sozinho */
+  camera.updateMatrixWorld(true);
   if(st&&st.render&&S.mode==='play'&&st.render(renderer,camera)===true)return;
   if(S.view==='cam'&&S.mode==='play'&&S.set==='office'){placeMonCam(S.camIdx,time);renderer.render(scene,monCam)}
   else renderer.render(renderScene(),camera);
