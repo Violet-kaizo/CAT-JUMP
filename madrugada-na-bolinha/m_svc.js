@@ -249,7 +249,7 @@ const V={};
 const WIRE=[['vermelho','#ff4a3a'],['amarelo','#ffd23f'],['azul','#3aa0ff'],['verde','#4ade6a']];
 let hud=null,H=null;
 function reset(){
-  Object.assign(V,{turn:0,turnTo:0,up:0,upTo:0,fix:false,sel:-1,done:[0,0,0,0],order:[0,1,2,3],repairs:0,holding:false,next:7,last:'',
+  Object.assign(V,{turn:0,turnTo:0,up:0,upTo:0,fix:false,sel:-1,done:[0,0,0,0],order:[0,1,2,3],repairs:0,holding:false,next:7,last:'',en:{agulha:1,xereta:1,mola:1},
     A:{state:'away',k:0,cut:[0,0,0],t:0,fy:0,jerk:0},X:{state:'away',t:0,dur:0,listen:0,k:0},M:{w:.1,state:'box',t:0,crank:0,note:0},flash:0,banner:''});
 }
 const portrait=()=>camera.aspect<1;
@@ -306,9 +306,10 @@ function cut(i){
 
 /* ================= ameaças ================= */
 function updThreats(dt){
-  const A=V.A,X=V.X,Mo=V.M,r=ramp()*(ADM.fzEn?0:1),idle=A.state==='away'&&X.state==='away'&&Mo.state==='box';
-  if(idle){V.next-=dt*r;if(V.next<=0){const k=V.last==='A'?'X':V.last==='X'?'A':(Math.random()<.5?'A':'X');V.last=k;V.next=rand(5.5,9.5);
-    if(k==='A'){Object.assign(A,{state:'down',k:0,cut:[0,0,0],t:0});SFX.creak(0);SFX.scratch()}
+  if(ADM.fzEn)return;
+  const A=V.A,X=V.X,Mo=V.M,r=ramp(),idle=A.state==='away'&&X.state==='away'&&Mo.state==='box';
+  if(idle){V.next-=dt*r;if(V.next<=0){let k=V.last==='A'?'X':V.last==='X'?'A':(Math.random()<.5?'A':'X');const on=q=>V.en[q==='A'?'agulha':'xereta'];if(!on(k))k=k==='A'?'X':'A';V.next=rand(5.5,9.5);
+    if(!on(k)){}else if(V.last=k,k==='A'){Object.assign(A,{state:'down',k:0,cut:[0,0,0],t:0});SFX.creak(0);SFX.scratch()}
     else{Object.assign(X,{state:'rise',t:0,k:0,dur:rand(3,4.2)});SFX.clank(-.8)}}}
   /* Agulha */
   A.jerk=Math.max(0,A.jerk-dt*3);
@@ -324,7 +325,7 @@ function updThreats(dt){
   const holding=V.holding&&V.turn>.8;
   if(Mo.state==='box'){
     if(holding){Mo.w=Math.max(0,Mo.w-dt/3.2);Mo.crank-=dt*7}
-    else{Mo.w+=dt*r/44;Mo.crank+=dt*(1.5+Mo.w*5)}
+    else{if(V.en.mola)Mo.w+=dt*r/44;Mo.crank+=dt*(1.5+Mo.w*5)}
     if(Mo.w>=1){Mo.w=1;if(A.state==='away'&&X.state==='away'){Mo.state='pop';Mo.t=0;SFX.stretch()}else Mo.w=.97}
     Mo.note-=dt;
     if(Mo.note<=0&&X.state!=='listen'){const mel=[784,988,1175,988,1319,1175,988,880];Mo.i=((Mo.i||0)+1)%mel.length;tone(holding?mel[7-Mo.i]*.5:mel[Mo.i]*(1+Mo.w*.12),.25,{type:'triangle',v:.03+Mo.w*.12,pan:V.turn>.5?0:.4});Mo.note=holding?.5:.62-Mo.w*.45}
@@ -390,9 +391,32 @@ function syncHud(){
   H.forEach((b,i)=>{if(A.state==='down'&&!A.cut[i]&&V.up>.6)KIT.pin(b,TP[i]);else b.hidden=true});
 }
 
+/* ---------- painel de ADM ---------- */
+const clr={agulha:()=>Object.assign(V.A,{state:'away',k:0,cut:[0,0,0],t:0,s:0,jerk:0}),xereta:()=>Object.assign(V.X,{state:'away',t:0,k:0,listen:0,s:0}),mola:()=>Object.assign(V.M,{state:'box',w:.1,t:0})};
+const calmAll=()=>{for(const k in clr)clr[k]();V.next=7};
+const admSvc={
+  title:'Noite 3 · A Oficina',
+  list:[['agulha','Agulha','#ff5a6a'],['xereta','Xereta','#ffa070'],['mola','Mola','#ffe23a']],
+  isOn:id=>!!V.en[id],
+  reset:id=>{clr[id]()},
+  setOn(id,on){V.en[id]=on?1:0;clr[id]()},
+  call(id){V.en[id]=1;calmAll();
+    if(id==='agulha'){V.A.state='down';SFX.creak(0);SFX.scratch()}
+    else if(id==='xereta'){Object.assign(V.X,{state:'rise',dur:rand(3,4.2)});SFX.clank(-.8)}
+    else V.M.w=.85},
+  status(id){
+    if(id==='agulha')return V.A.state==='down'?'descendo '+Math.round(V.A.k*100)+'%':V.A.state==='fall'?'caindo':'no teto';
+    if(id==='xereta')return({away:'no buraco',rise:'subindo',listen:'escutando',heard:'te ouviu',sink:'descendo'})[V.X.state]||V.X.state;
+    return V.M.state==='pop'?'estourou':'corda em '+Math.round(V.M.w*100)+'%'},
+  resume(){[AGULHA,XERETA,MOLA].forEach(m=>adopt(sc,m));calmAll();V.holding=V.fix=false;V.turn=V.turnTo=V.up=V.upTo=0},
+  info:()=>'Consertos '+V.repairs+' · caixinha '+Math.round(V.M.w*100)+'%',
+  tools:[['fix','Consertar 1 peça'],['calm','Acalmar a oficina']],
+  tool(id){if(id==='fix'){V.repairs++;S.t+=18;V.sel=-1;SFX.bell();newBoard();return'Uma peça consertada: o relógio andou.'}calmAll();return'Oficina calma.'}
+};
+
 /* ---------- ciclo do cenário ---------- */
 regSet('service',{
-  scene:sc,
+  scene:sc,adm:admSvc,
   enter(n,cfg){
     buildHud();reset();newBoard();
     camera.rotation.order='YXZ';

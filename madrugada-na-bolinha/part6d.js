@@ -9,6 +9,7 @@
 const SETS={};
 /* modelos que o susto precisa esconder/mostrar (cada agente que criar um personagem faz ALL_MODELS.push(MODELO)) */
 const ALL_MODELS=[JORJAO,QUEIJO,ELASTICO,RETALHO,LUME,BOLINHAO];
+const OFFICE_MODELS=ALL_MODELS.slice();/* os das outras noites nunca ficam na sala */
 const ADOPTED=new Set();
 function regSet(name,def){SETS[name]=Object.assign({name,scene:null},def);return SETS[name]}
 function curSet(){return SETS[S.set]||null}
@@ -40,6 +41,7 @@ function leaveSet(){
   const st=SETS[S.set];
   if(st&&st.exit){try{st.exit()}catch(e){console.error(e)}}
   reclaimAll();ATK.clear();
+  ALL_MODELS.forEach(m=>{if(!OFFICE_MODELS.includes(m))m.group.visible=false});
   S.set='office';S.sv={};stage.dataset.set='office';
 }
 

@@ -42,8 +42,8 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
   /* ---------- noite bloqueada abre pelo painel ---------- */
   ok(await ev(()=>__g.progress.unlocked===1),'progresso começa com só a noite 1');
   await page.click('#btnAdm');
-  await page.click(A('start',3));
-  ok(await ev(()=>__g.S.mode==='play'&&__g.S.night===3&&__g.S.B.state==='intro'),'noite 4 abre mesmo bloqueada, chefão entra');
+  await page.click(A('start',4));
+  ok(await ev(()=>__g.S.mode==='play'&&__g.S.night===4&&__g.S.B.state==='intro'),'noite 5 abre mesmo bloqueada, chefão entra');
   ok(!(await isOpen()),'o painel fecha ao começar a noite');
   ok(await ev(()=>!document.getElementById('btnAdmHud').hidden&&document.getElementById('btnAdmHud').offsetParent!==null),'botão ADM aparece no HUD durante a noite');
 
@@ -75,12 +75,12 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
   ok(await ev(()=>__g.S.mode==='won'),'relógio chegando ao fim vence a noite (modo ' + await ev(()=>__g.S.mode) + ')');
 
   /* ---------- sandbox ---------- */
-  await ev(()=>{__g.showTitle()});
+  await ev(()=>{__g.MINI.close();__g.showTitle()});
   await page.click('#btnAdm');
   await page.click(A('tog','sand'));
-  await page.click(A('start',2));
-  ok(await ev(()=>__g.S.night===2&&['j','t','q','e','r','l','b'].every(k=>!__g.S.cfg.en[k])&&__g.ADM.fzTime),'sandbox: noite 3 sem inimigos e relógio parado');
-  ok(await ev(()=>__g.NIGHTS[2].en.q===1),'a configuração original da noite 3 não foi alterada');
+  await page.click(A('start',0));
+  ok(await ev(()=>__g.S.night===0&&['j','t','q','e','r','l','b'].every(k=>!__g.S.cfg.en[k])&&__g.ADM.fzTime),'sandbox: noite 1 sem inimigos e relógio parado');
+  ok(await ev(()=>__g.NIGHTS[0].en.q===1),'a configuração original da noite 1 não foi alterada');
   const ts=await ev(()=>__g.S.t);await step(80);
   ok(await ev(t=>__g.S.t===t&&!__g.S.E.active&&__g.S.Q.state==='away'&&__g.S.R.state==='away'&&__g.S.L.state==='away'&&__g.S.B.state==='off',ts),'sandbox: nada aparece sozinho');
   ok(await ev(()=>!__g.JORJAO.group.visible&&!__g.ELASTICO.group.visible&&!__g.BOLINHAO.group.visible&&!__g.LUME.group.visible),'sandbox: modelos escondidos');
@@ -139,7 +139,7 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
 
   /* ---------- sustos: prévia e imortal ---------- */
   await ev(()=>{__g.ADM.god=false});
-  for(const [k,who] of [['j','jorjao'],['q','queijo'],['e','elastico'],['r','retalho'],['l','lume'],['b','bolinhao']]){
+  for(const [k,who] of [['jorjao','jorjao'],['queijo','queijo'],['elastico','elastico'],['retalho','retalho'],['lume','lume'],['bolinhao','bolinhao']]){
     await page.click('#btnAdmHud');await tab('sustos');
     await page.click(A('jump',k));
     ok(await ev(w=>__g.S.mode==='jump'&&__g.S.jump.who===w&&__g.S.jump.pre,who),'susto '+who+': toca como prévia');
@@ -149,17 +149,17 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
   ok(await ev(()=>!__g.QUEIJO.group.visible&&!__g.BOLINHAO.group.visible&&!__g.LUME.group.visible&&!__g.RETALHO.group.visible&&!__g.ELASTICO.group.visible),'depois dos sustos os modelos voltam a ficar escondidos');
   /* susto que termina a noite */
   await page.click('#btnAdmHud');await tab('sustos');await page.click(A('tog','real'));
-  await page.click(A('jump','q'));await step(120);
+  await page.click(A('jump','queijo'));await step(120);
   ok(await ev(()=>__g.S.mode==='lost'),'com "termina a noite" aparece a derrota');
   await ev(()=>{__g.ADM.real=false});
   /* susto fora da noite abre sala vazia */
   await ev(()=>{__g.showTitle()});
-  await page.click('#btnAdm');await tab('sustos');await page.click(A('jump','b'));
+  await page.click('#btnAdm');await tab('sustos');await page.click(A('jump','bolinhao'));
   ok(await ev(()=>__g.S.mode==='jump'&&__g.S.jump.who==='bolinhao'&&!Object.values(__g.S.cfg.en).some(Boolean)),'susto no título: abre sandbox e toca');
   await step(120);
   ok(await ev(()=>__g.S.mode==='play'),'e fica na sala vazia depois');
   /* imortal em jogo real */
-  await ev(()=>{__g.startNight(2);__g.ADM.god=true;__g.S.J.timer=9999;__g.S.Q.timer=9999;__g.S.T.timer=9999;__g.S.E.timer=9999;__g.S.R.timer=9999;__g.S.L.timer=9999});
+  await ev(()=>{__g.startNight(0);__g.admEnable('e',true);__g.admEnable('r',true);__g.admEnable('l',true);__g.ADM.god=true;__g.S.J.timer=9999;__g.S.Q.timer=9999;__g.S.T.timer=9999;__g.S.E.timer=9999;__g.S.R.timer=9999;__g.S.L.timer=9999});
   await step(3);
   await ev(()=>{__g.S.lightOn=false;__g.rPlace(0);__g.S.R.state='office';__g.S.R.dead=.2;__g.S.R.hold=0});
   await step(15);
@@ -173,7 +173,7 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
 
   /* ---------- chefão ---------- */
   await ev(()=>{__g.showTitle();__g.ADM.sand=false});
-  await page.click('#btnAdm');await tab('noites');await page.click(A('start',3));await step(3);
+  await page.click('#btnAdm');await tab('noites');await page.click(A('start',4));await step(3);
   await ev(()=>{__g.S.B.timer=9999});
   await page.click('#btnAdmHud');await tab('chefao');
   const bs=()=>ev(()=>({st:__g.S.B.state,hp:Math.round(__g.S.B.hp),ph:__g.S.B.phase,dark:__g.S.dark}));
@@ -196,7 +196,7 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
   ok(await ev(()=>__g.S.mode==='won'&&__g.progress.boss===1),'chefão morto leva à vitória');
 
   /* ---------- sala ---------- */
-  await ev(()=>{__g.showTitle()});
+  await ev(()=>{__g.MINI.close();__g.showTitle()});
   await ev(()=>{__g.ADM.sand=true});await page.click('#btnAdm');await tab('noites');await page.click(A('start',0));await step(3);
   await ev(()=>{__g.S.flashBroken=true;__g.S.flashUses=3;__g.S.cams[0].broken=true;__g.S.shock.charge=0});
   await page.click('#btnAdmHud');await tab('sala');
@@ -233,9 +233,9 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
   /* ---------- progresso e lore ---------- */
   await ev(()=>{__g.showTitle()});
   await page.click('#btnAdm');await tab('noites');await page.click(A('unlock'));
-  ok(await ev(()=>__g.progress.unlocked===4&&[...document.querySelectorAll('.night')].every(b=>!b.disabled)),'liberar noites: as 4 ficam ativas');
+  ok(await ev(()=>__g.progress.unlocked===5&&[...document.querySelectorAll('.night')].every(b=>!b.disabled)),'liberar tudo: as 6 ficam ativas');
   await page.click(A('resetProg'));
-  ok(await ev(()=>__g.progress.unlocked===1&&[...document.querySelectorAll('.night')].filter(b=>b.disabled).length===3),'resetar progresso: só a 1');
+  ok(await ev(()=>__g.progress.unlocked===1&&[...document.querySelectorAll('.night')].filter(b=>b.disabled).length===5),'resetar progresso: só a 1');
   await page.click(A('loreAll'));
   ok(await ev(()=>__g.LORE.found()===__g.LORE.total&&__g.LORE.total>0),'liberar arquivos: '+await ev(()=>__g.LORE.found()+'/'+__g.LORE.total));
   ok(/Arquivos \d+\/\d+/.test(await page.textContent('#btnLore')),'botão Arquivos atualiza o contador');

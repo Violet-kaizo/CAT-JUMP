@@ -25,7 +25,7 @@ const CIRC=[],AABB=[];
 function aabbCells(x0,y0,x1,y1){AABB.push([x0*CS,y0*CS,(x1+1)*CS,(y1+1)*CS])}
 [13,17,22,26].forEach(x=>[12,17].forEach(y=>CIRC.push([wx(x),wx(y),.85])));
 CIRC.push([wx(5),wx(23),.85],[wx(34),wx(23),.85],[wx(4),wx(3),.5],[wx(7),wx(3),.5]);
-aabbCells(15,4,24,5);aabbCells(3,10,6,10);aabbCells(33,12,36,12);aabbCells(33,17,36,17);aabbCells(32,3,33,3);aabbCells(35,3,36,3);
+aabbCells(15,5,24,5);aabbCells(3,10,6,10);aabbCells(33,12,36,12);aabbCells(33,17,36,17);aabbCells(32,3,33,3);aabbCells(35,3,36,3);
 function propBlocked(x,z){
   for(const c of CIRC)if(Math.hypot(x-c[0],z-c[1])<c[2]+.28)return true;
   for(const b of AABB)if(x>b[0]-.28&&x<b[2]+.28&&z>b[1]-.28&&z<b[3]+.28)return true;
@@ -75,9 +75,9 @@ CIRC.forEach((c,i)=>{if(c[2]<.6)return;const cloth=mat(TC[i%4],{roughness:.85});
   ch.rotation.z=Math.PI;ch.rotation.y=i;add(ch,c[0]+.9,WH-.3,c[1]-.6);
 });
 /* palco com bolo gigante e cortinas */
-add(box(10*CS,.7,2*CS,mWood),20*CS,.35,5*CS);
-[[1.3,.6,0xf7c6da],[1.0,.5,0xfff0d0],[.7,.45,0xc6d8ff]].reduce((y,l,i)=>{add(cyl(l[0],l[0],l[1],mat(l[2],{roughness:.6}),32),wx(23),y+l[1]/2,wx(4));
-  for(let k=0;k<14-i*3;k++){const a=k/(14-i*3)*TAU;add(sph(.09,mat(0xffffff,{roughness:.5}),8,6),wx(23)+Math.cos(a)*l[0],y+l[1],wx(4)+Math.sin(a)*l[0])}return y+l[1]},.7);
+add(box(10*CS,.7,CS,mWood),20*CS,.35,5.5*CS);
+[[1.3,.6,0xf7c6da],[1.0,.5,0xfff0d0],[.7,.45,0xc6d8ff]].reduce((y,l,i)=>{add(cyl(l[0],l[0],l[1],mat(l[2],{roughness:.6}),32),wx(23),y+l[1]/2,wx(5));
+  for(let k=0;k<14-i*3;k++){const a=k/(14-i*3)*TAU;add(sph(.09,mat(0xffffff,{roughness:.5}),8,6),wx(23)+Math.cos(a)*l[0],y+l[1],wx(5)+Math.sin(a)*l[0])}return y+l[1]},.7);
 for(const s of[0,1])for(let k=0;k<5;k++)add(cyl(.14,.17,3.2,mat(0x9a1438,{roughness:.9}),10),(s?23.9+k*.11:16.1-k*.11)*CS,1.6,4.1*CS);
 /* fliperamas, balcões e armários */
 for(let i=0;i<4;i++){const cab=new THREE.Group();cab.add(at(box(.8,1.6,.6,mat(0x2a1a50,{roughness:.5})),0,.8,0));cab.add(at(box(.62,.46,.04,emi([0xff3a8a,0x3affc0,0xffe03a,0x3a8aff][i],1.5)),0,1.22,.31));cab.add(at(box(.82,.24,.66,emi([0xffe03a,0xff3a8a,0x3a8aff,0x3affc0][i],.8)),0,1.72,0));add(cab,wx(3+i),0,wx(10)-.2)}
@@ -106,7 +106,7 @@ const LAMPSPOT=[[3,35,15],[4,5,14],[5,7,22],[6,32,22],[7,6,4],[8,34,5]];
 const NL=[0,1,2].map(()=>{const g=new THREE.Group(),m=emi(0x4a3a80,1),star=M(starG3,m,false);star.position.y=1.45;g.add(star);g.add(at(cyl(.05,.05,1.1,mMetal,8),0,.55,0));g.add(at(cyl(.3,.36,.08,mMetal,18),0,.04,0));
   const gl=glowSprite(0xffe08a,1.8,0);gl.position.y=1.45;g.add(gl);const L=new THREE.PointLight(0xffe0a0,.12,11,1.4);L.position.y=1.7;g.add(L);sc.add(g);return{g,m,star,gl,L,lit:false,room:0,x:0,z:0}});
 /* chave-lua */
-const KEYSPOTS=[[36,18],[3,16],[36,3],[3,3],[4,25]];
+const KEYSPOTS=[[36,18],[3,16],[36,4],[3,3],[4,25]];
 const keyG=new THREE.Group();sc.add(keyG);
 keyG.add(M(new THREE.TorusGeometry(.2,.055,10,26,4.7),mGold));keyG.add(at(box(.07,.5,.07,mGold),0,-.43,0));keyG.add(at(box(.18,.07,.07,mGold),.1,-.6,0));keyG.add(at(box(.13,.07,.07,mGold),.08,-.46,0));
 {const beam=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,4,10,1,true),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=.8;keyG.add(beam);
@@ -241,7 +241,7 @@ const V={},keys={};
 let hud=null,joyEl=null,joy={x:0,y:0},drag=null,mapCv=null,mapT=0;
 const seen=new Uint8Array(GW*GH);
 function reset(){
-  Object.assign(V,{x:wx(20),z:wx(24),yaw:0,pitch:0,bob:0,lights:0,hasKey:false,keyOn:false,doorOpen:false,bat:1,lampOn:false,msg:'',msgT:0,step:0,roll:0,glT:rand(18,30),hb:0,hidden:null,
+  Object.assign(V,{en:{maestro:1,guests:1},x:wx(20),z:wx(24),yaw:0,pitch:0,bob:0,lights:0,hasKey:false,keyOn:false,doorOpen:false,bat:1,lampOn:false,msg:'',msgT:0,step:0,roll:0,glT:rand(18,30),hb:0,hidden:null,
     M:{x:wx(12),z:wx(12),dx:0,dz:1,state:'patrol',see:0,lost:0,goal:null,flow:null,pt:0,ph:0,wait:9},
     G:GUEST.map((m,i)=>({on:false,x:0,z:0,ry:0,seen:true,flow:null,pt:0,wake:i===0?26:1e9}))});
   seen.fill(0);keyG.visible=false;DOORC.forEach(c=>{G[c[1]][c[0]]='D'});exitDoor.position.y=0;
@@ -260,16 +260,19 @@ function target(){
   const l=LOCK.find(l=>near(l.ox,l.z,1.3));if(l)return{t:'Esconder',k:'hide',l};
   return null;
 }
+function lightLamp(n){n.lit=true;V.lights++;V.bat=1;n.m.emissive.setHex&&n.m.emissive.setHex(0xffd86a);n.m.emissiveIntensity=2.2;n.gl.material.opacity=.75;n.L.intensity=1.5;roomL[n.room].intensity=1.15;SFX.bell();flashScreen('rgba(255,230,150,.3)',120);
+    if(V.G[V.lights])V.G[V.lights].wake=S.t+9;
+    if(V.lights===3){const far=KEYSPOTS.map(k=>[wx(k[0]),wx(k[1])]).sort((a,b)=>Math.hypot(b[0]-V.x,b[1]-V.z)-Math.hypot(a[0]-V.x,a[1]-V.z));const k=far[Math.floor(Math.random()*2)];keyG.position.set(k[0],1.3,k[1]);keyG.visible=true;V.keyOn=true;say('A chave apareceu! Siga o facho dourado.',4200)}
+    else say('Uma luz acesa. O sonho se mexeu… ('+V.lights+'/3)',3000)
+}
+function openDoor(){V.doorOpen=true;DOORC.forEach(c=>{G[c[1]][c[0]]='.'});SFX.bell();SFX.slam();say('A porta abriu! Atravesse a luz!',3200)}
 function interact(){
   const a=target();
   if(!a){say(V.doorOpen?'Corra para a porta!':V.hasKey?'Leve a chave até a porta SAÍDA, atrás do palco.':V.keyOn?'A chave apareceu. Siga o facho dourado.':'Ache as estrelas apagadas e acenda.');return}
   if(a.k==='out'){V.hidden=null;SFX.creak(0);return}
   if(a.k==='hide'){const M_=V.M;V.hidden=a.l;V.lampOn=false;V.yaw=a.l.side>0?-Math.PI/2:Math.PI/2;V.pitch=0;SFX.creak(0);if(M_.state==='chase'&&M_.see>0){M_.caughtHide=a.l}return}
-  if(a.k==='lamp'){const n=a.n;n.lit=true;V.lights++;V.bat=1;n.m.emissive.setHex&&n.m.emissive.setHex(0xffd86a);n.m.emissiveIntensity=2.2;n.gl.material.opacity=.75;n.L.intensity=1.5;roomL[n.room].intensity=1.15;SFX.bell();flashScreen('rgba(255,230,150,.3)',120);
-    if(V.G[V.lights])V.G[V.lights].wake=S.t+9;
-    if(V.lights===3){const far=KEYSPOTS.map(k=>[wx(k[0]),wx(k[1])]).sort((a,b)=>Math.hypot(b[0]-V.x,b[1]-V.z)-Math.hypot(a[0]-V.x,a[1]-V.z));const k=far[Math.floor(Math.random()*2)];keyG.position.set(k[0],1.3,k[1]);keyG.visible=true;V.keyOn=true;say('A chave apareceu! Siga o facho dourado.',4200)}
-    else say('Uma luz acesa. O sonho se mexeu… ('+V.lights+'/3)',3000);return}
-  if(a.k==='door'){if(!V.hasKey){say('Trancada. Falta a chave.');SFX.miss();return}V.doorOpen=true;DOORC.forEach(c=>{G[c[1]][c[0]]='.'});SFX.bell();SFX.slam();say('A porta abriu! Atravesse a luz!',3200)}
+  if(a.k==='lamp'){lightLamp(a.n);return}
+  if(a.k==='door'){if(!V.hasKey){say('Trancada. Falta a chave.');SFX.miss();return}openDoor()}
 }
 /* ---------- caminho e visão ---------- */
 function flowFrom(cx,cy){
@@ -328,11 +331,48 @@ function updGuests(dt){
     if(d<.85&&!V.hidden&&!ADM.fzEn){jumpscare('convidado')}
   });
 }
+/* ---------- painel de ADM ---------- */
+const farMaestro=()=>Object.assign(V.M,{x:wx(12),z:wx(12),state:'patrol',see:0,lost:0,goal:null,flow:null,wait:9,caughtHide:null});
+const noGuests=()=>V.G.forEach((q,i)=>{q.on=false;q.wake=i===0?S.t+26:(i<=V.lights?S.t+9:1e9)});
+/* um canto livre a alguns passos do jogador; front = na frente dele */
+function admSpot(front){
+  const d=flowFrom(cellOf(V.x),cellOf(V.z));let best=null,bs=-1e9;
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const v=d[j*GW+i];if(v<3||v>5)continue;const x=wx(i),z=wx(j);if(propBlocked(x,z))continue;
+    const l=Math.hypot(x-V.x,z-V.z)||1,c=(-Math.sin(V.yaw)*(x-V.x)-Math.cos(V.yaw)*(z-V.z))/l,s=(front?c:-c)+(los(V.x,V.z,x,z)===front?1:0);
+    if(s>bs){bs=s;best=[x,z]}}
+  return best;
+}
+const admDream={
+  title:'Noite 4 · Sonho',
+  list:[['maestro','Maestro','#b06aff'],['guests','Convidados','#c8d8ff']],
+  isOn:id=>!!V.en[id],
+  reset:id=>{id==='maestro'?farMaestro():noGuests()},
+  setOn(id,on){V.en[id]=on?1:0;this.reset(id)},
+  call(id){V.en[id]=1;const p=admSpot(id==='maestro')||[wx(12),wx(12)];
+    if(id==='maestro'){const l=Math.hypot(V.x-p[0],V.z-p[1])||1;Object.assign(V.M,{x:p[0],z:p[1],dx:(V.x-p[0])/l,dz:(V.z-p[1])/l,state:'chase',see:1,lost:0,goal:null,flow:null,last:[V.x,V.z],wait:1.5,caughtHide:null})}
+    else{const q=V.G.find(q=>!q.on)||V.G[0];Object.assign(q,{x:p[0],z:p[1],on:true,seen:true,flow:null})}},
+  status(id){
+    if(id==='maestro'){const d=Math.round(Math.hypot(V.M.x-V.x,V.M.z-V.z));return(V.M.state==='chase'?'perseguindo':'rondando')+' · a '+d+' m'}
+    return V.G.filter(q=>q.on).length+' de '+V.G.length+' no salão'},
+  resume(){[MAESTRO,...GUEST].forEach(m=>{adopt(sc,m);m.group.scale.setScalar(1)});V.hidden=null;farMaestro();noGuests();if(S.t>S.cfg.dur-30)S.t=S.cfg.dur-60},
+  info:()=>'Luzes '+V.lights+'/3 · chave '+(V.hasKey?'sim':'não')+' · porta '+(V.doorOpen?'aberta':'fechada'),
+  tools:[['lamps','Acender as 3 luzes'],['key','Pegar a chave'],['exit','Ir até a saída'],['bat','Bateria cheia']],
+  tool(id){
+    if(id==='bat'){V.bat=1;return'Bateria cheia.'}
+    NL.forEach(n=>{if(!n.lit)lightLamp(n)});
+    if(id==='lamps')return'As 3 luzes estão acesas. A chave apareceu.';
+    V.hasKey=V.keyOn=true;keyG.visible=false;
+    if(id==='key')return'Você está com a chave.';
+    if(!V.doorOpen)openDoor();
+    for(let c=4;c<9;c++)if(!blocked(20*CS,wx(c))){V.x=20*CS;V.z=wx(c);break}
+    V.yaw=V.pitch=0;V.hidden=null;farMaestro();noGuests();return'Porta aberta. É só andar para a frente.'}
+};
+
 /* ---------- HUD ---------- */
 function buildHud(){
   if(hud)return;
   const st=document.createElement('style');st.id='bscss';
-  st.textContent='.bshud .top{position:absolute;left:0;right:0;top:0}.bshud .map{position:absolute;right:max(14px,var(--sr,0px));top:100px;width:120px;height:84px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(8,4,20,.6);pointer-events:none;image-rendering:pixelated}'
+  st.textContent='.bshud .top{position:absolute;left:0;right:0;top:0;pointer-events:none}.bshud .map{position:absolute;right:max(14px,var(--sr,0px));top:100px;width:120px;height:84px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(8,4,20,.6);pointer-events:none;image-rendering:pixelated}'
   +'.bshud .msg{position:absolute;left:0;right:0;bottom:31%;text-align:center;font-size:.95rem;text-shadow:0 1px 5px #000;pointer-events:none;padding:0 16px}.bshud .msg.bad{color:#ff8a7a;font-weight:700;font-size:1.05rem}'
   +'.bshud .cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}'
   +'.bshud .eyeb{position:absolute;left:50%;top:44%;transform:translateX(-50%);width:110px;height:8px;border-radius:6px;background:rgba(0,0,0,.6);overflow:hidden;pointer-events:none}.bshud .eyeb[hidden]{display:none}.bshud .eyeb i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff2a1a)}'
@@ -370,7 +410,7 @@ function drawMap(){
   c.fillStyle=c.strokeStyle='#ff4a6a';c.fillRect(V.x/CS*3-1.5,V.z/CS*3-1.5,3,3);c.beginPath();c.moveTo(V.x/CS*3,V.z/CS*3);c.lineTo(V.x/CS*3-Math.sin(V.yaw)*6,V.z/CS*3-Math.cos(V.yaw)*6);c.stroke();
 }
 regSet('basement',{
-  scene:sc,
+  scene:sc,adm:admDream,
   enter(n,cfg){
     buildHud();reset();camera.rotation.order='YXZ';
     ALL_MODELS.forEach(m=>{m.group.visible=false});
@@ -393,7 +433,10 @@ regSet('basement',{
     const pcx=cellOf(V.x),pcy=cellOf(V.z);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=pcx+i,y=pcy+j;if(x>=0&&y>=0&&x<GW&&y<GH&&i*i+j*j<=10)seen[y*GW+x]=1}
     if(V.keyOn&&!V.hasKey&&near(keyG.position.x,keyG.position.z,1.3)){V.hasKey=true;keyG.visible=false;SFX.bell();say('Você pegou a chave! Vá até a porta SAÍDA, atrás do palco.',4200)}
     if(V.doorOpen&&V.z<3*CS){win();return}
-    if(!ADM.fzEn){updMaestro(dt);if(S.mode!=='play')return;updGuests(dt);if(S.mode!=='play')return}
+    if(!ADM.fzEn){
+      if(V.en.maestro){updMaestro(dt);if(S.mode!=='play')return}
+      if(V.en.guests){updGuests(dt);if(S.mode!=='play')return}
+    }
     const M_=V.M,chase=M_.state==='chase';
     if(chase){V.hb-=dt;if(V.hb<=0){const d=Math.hypot(M_.x-V.x,M_.z-V.z);V.hb=clamp(d/16,.26,.9);SFX.beat();if(d<8)SFX.step(0)}}
     V.glT-=dt;if(V.glT<=0){V.glT=rand(20,35);V.roll=rand(-.22,.22);SFX.glitch();flashScreen('rgba(170,90,255,.2)',100)}
@@ -405,7 +448,7 @@ regSet('basement',{
     NL.forEach((n,i)=>{n.star.rotation.y=time*(n.lit?.5:1.3)+i;n.star.position.y=1.45+Math.sin(time*2+i)*.05});
     keyG.rotation.y+=dt*1.6;keyG.position.y=1.35+Math.sin(time*2)*.1;
     exitDoor.position.y=lerp(exitDoor.position.y,V.doorOpen?WH:0,1-Math.exp(-3*dt));
-    MAESTRO.group.visible=true;MAESTRO.group.position.set(M_.x,0,M_.z);MAESTRO.group.rotation.y=Math.atan2(M_.dx,M_.dz);
+    MAESTRO.group.visible=sight.visible=!!V.en.maestro;headL.visible=!!V.en.maestro;MAESTRO.group.position.set(M_.x,0,M_.z);MAESTRO.group.rotation.y=Math.atan2(M_.dx,M_.dz);
     MAESTRO.update(time,dt,{walk:M_.wait>0?0:1,phase:M_.ph,chase:chase?1:0,look:chase?0:Math.sin(time*1.3)*.25});
     sight.position.set(M_.x,.07,M_.z);sight.rotation.z=Math.atan2(M_.dx,M_.dz);coneM.color.setHex&&coneM.color.setHex(chase?0xff2a2a:M_.see>.3?0xff9a2a:0xffd86a);coneM.opacity=chase?.3:.17;
     headL.position.set(M_.x+M_.dx*.4,2.4,M_.z+M_.dz*.4);headL.color.setHex&&headL.color.setHex(chase?0xff3020:0xffd060);
@@ -415,7 +458,7 @@ regSet('basement',{
     $('bsL').textContent=V.lights+'/3';$('bsBox').textContent=V.hasKey?'sim':'não';$('bsBat').style.width=(V.bat*100).toFixed(0)+'%';
     const a=target(),ab=$('bsAct'),lab=a?a.t:'Agir (E)';if(ab.textContent!==lab)ab.textContent=lab;
     $('bsSlits').hidden=!V.hidden;
-    $('bsEye').hidden=!(M_.state==='patrol'&&M_.see>.05);$('bsEye').firstChild.style.width=(M_.see*100).toFixed(0)+'%';
+    $('bsEye').hidden=!(V.en.maestro&&M_.state==='patrol'&&M_.see>.05);$('bsEye').firstChild.style.width=(M_.see*100).toFixed(0)+'%';
     const bad=chase?(V.hidden?'Não faça barulho…':'O MAESTRO TE VIU! Corra ou esconda-se!'):nearG>.5?'Tem alguém chegando atrás de você.':'';
     const m=$('bsMsg');m.classList.toggle('bad',!!bad);m.textContent=bad||(V.msgT>0?V.msg:'');
   },
@@ -434,5 +477,5 @@ regSet('basement',{
     return false;
   }
 });
-if(window.__mod)Object.assign(window.__mod,{BASE:V,DREAM:{interact,NL,LOCK,keyG,observed,GUEST,MAESTRO},baseScene:sc,baseGrid:G,baseCS:CS,DOORC});
+if(window.__mod)Object.assign(window.__mod,{BASE:V,DREAM:{interact,blocked,NL,LOCK,keyG,observed,GUEST,MAESTRO},baseScene:sc,baseGrid:G,baseCS:CS,DOORC});
 })();

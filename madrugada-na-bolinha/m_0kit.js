@@ -104,7 +104,7 @@ st.textContent='.hot{position:absolute;width:58px;height:58px;margin:-29px 0 0 -
 +'.nhud .chip{padding:6px 12px;border-radius:999px;background:rgba(8,6,14,.72);border:1px solid rgba(255,255,255,.2);font-size:.82rem}'
 +'.nhud .chip b{color:#ffe27a}.nhud .chip .mbar{display:inline-block;width:70px;height:8px;margin-left:6px;border-radius:5px;background:#222;overflow:hidden;vertical-align:middle}.nhud .chip .mbar i{display:block;height:100%;background:#ffd23f}'
 +'.nhud .nwarn{align-self:center;max-width:86vw;text-align:center;font-weight:700;color:#ffd0c4;text-shadow:0 1px 6px #000,0 0 2px #000;min-height:1.4em;pointer-events:none;padding:0 10px}'
-+'.nhud .nbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:max(10px,env(safe-area-inset-bottom,0px));padding:0 8px}.nhud .nbar .btn{min-height:50px;min-width:96px;pointer-events:auto;touch-action:none}.nhud .nbar .btn[hidden]{display:none}.nhud .nbar .btn.held{background:#ffd23f;color:#1a1008}'
++'.nhud .nbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:max(10px,env(safe-area-inset-bottom,0px));padding:0 8px;pointer-events:none}.nhud .nbar .btn{min-height:50px;min-width:96px;pointer-events:auto;touch-action:none}.nhud .nbar .btn[hidden]{display:none}.nhud .nbar .btn.held{background:#ffd23f;color:#1a1008}'
 +'@media (max-width:520px) and (orientation:portrait){.stage .nhud .ntop{margin-top:112px}}'
 +'@media (orientation:portrait){.stage .nhud .nbar{margin-bottom:calc(58px + env(safe-area-inset-bottom,0px))}}';
 document.head.appendChild(st);

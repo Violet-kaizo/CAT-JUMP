@@ -338,6 +338,12 @@ function start(n){
   draw();
 }
 function play(n,cb){build();cbEnd=cb;root.hidden=false;start(n)}
+/* fecha sem seguir o fluxo da noite (painel de ADM) */
+function close(){
+  if(!root||root.hidden)return;
+  clearInterval(tm);tm=null;M=null;keys={};cbEnd=null;root.hidden=true;
+  const c=$('miCard');c.hidden=true;c.style.background=c.style.alignContent=c.style.paddingTop='';$('miP').style.whiteSpace='';$('miSkip').hidden=false;
+}
 
 /* ---------- finais ---------- */
 const END={
@@ -367,6 +373,6 @@ function ending(kind,cb){
   cbEnd=()=>{clearInterval(tm);tm=null;card.style.background='';card.style.alignContent='';card.style.paddingTop='';$('miSkip').hidden=false;$('miP').style.whiteSpace='';root.hidden=true;card.hidden=true;if(cb)cb()};
   M={ending:1};
 }
-Object.assign(MINI,{play,ending,skip(){finish()},LV});
+Object.assign(MINI,{play,ending,close,skip(){finish()},LV});
 if(window.__mod)Object.assign(window.__mod,{MI:{tick,press,get M(){return M},setManual(v){manual=v},size:()=>({W,H,TOP}),GAMES,LV,snap}});
 })();

@@ -3,9 +3,11 @@
 const ADM_N={j:'Jorjão',t:'Teia',q:'Queijinho',e:'Elástico',r:'Retalho',l:'Lume',b:'Bolinhão'};
 const ADM_C={j:'#ffd23f',t:'#43e0d0',q:'#ff9a4a',e:'#ffe06a',r:'#4be8ff',l:'#ffd94a',b:'#ff7a1a'};
 const ADM_KEYS=['j','t','q','e','r','l','b'];
-const ADM_JK={j:'jorjao',q:'queijo',e:'elastico',r:'retalho',l:'lume',b:'bolinhao'};
+const ADM_JUMPS=[['jorjao','Jorjão','#ffd23f'],['queijo','Queijinho','#ff9a4a'],['agulha','Agulha','#ff5a6a'],['xereta','Xereta','#ffa070'],['mola','Mola','#ffe23a'],['maestro','Maestro','#b06aff'],['convidado','Convidado','#c8d8ff'],['bolinhao','Bolinhão','#ff7a1a'],['dono','O Dono','#ff3a2a'],['elastico','Elástico','#ffe06a'],['retalho','Retalho','#4be8ff'],['lume','Lume','#ffd94a']];
+const admName=who=>(ADM_JUMPS.find(x=>x[0]===who)||[who,who])[1];
 const ADM_WHO={jorjao:'j',queijo:'q',elastico:'e',retalho:'r',lume:'l',bolinhao:'b'};
-const ADM_FULL=Object.assign({},NIGHTS[2],NIGHTS[3]);
+/* parâmetros que completam a noite quando o ADM chama um inimigo que ela não tem */
+const ADM_FULL=Object.assign({},NIGHTS[NIGHT_BOSS],{eFirst:[14,22],eGap:[16,26],eRate:.2,rFirst:[18,26],rGap:[16,26],rWatch:[1,2.2,3.4],rWindow:9,rLurk:14,lFirst:[26,38],lGap:[26,40],lStage:2.7,lTaps:5});
 const ADM_ST={away:'longe',peek:'espiando',stun:'atordoado',leave:'saindo',attack:'atacando',tamper:'mexendo na câmera',zapped:'chocada',lurk:'à espreita',office:'na sala',dark:'no escuro',off:'fora de campo',intro:'entrando',charge:'investindo',grab:'agarrando a porta',roar:'rugindo',stagger:'cambaleando',retreat:'recuando',dead:'derrubado',idle:'parada',holding:'segurando',slam:'trancada',locked:'trancada'};
 const admSt=s=>ADM_ST[s]||s;
 
@@ -18,6 +20,9 @@ function admCfg(){
 }
 function admSay(m){ADMUI.say(m)}
 function admPlay(){if(S.mode==='play')return true;admSay('Comece uma noite primeiro (aba Noites).');return false}
+/* controles da noite atual (3, 4 e 6 têm os seus); null = sala de segurança */
+function admSA(){const st=SETS[S.set];return(st&&st.adm)||null}
+function admOffice(){if(!admPlay())return false;if(admSA()){admSay('Isso é só da sala de segurança (noites 1, 2 e 5).');return false}return true}
 function admResetDoor(){Object.assign(S.door,{state:'idle',grip:0,angle:0,lockT:0,by:null});doorPivot.rotation.y=0;closeLock()}
 
 /* devolve um animatrônico ao estado "longe". soft = depois de um susto no modo imortal (o chefão mantém a vida) */
@@ -56,6 +61,8 @@ function admSummon(k){
   if(!admPlay()||S.jump)return;
   const c=admCfg();
   if(!c.en[k])admEnable(k,true);
+  /* sem a pausa entre ataques; se outro estiver atacando, este espera a vez */
+  ATK.cool=0;const wait=ATK.busyKeys().length>0;
   if(k==='j'){if(S.door.state==='idle')Object.assign(S.J,{node:4,from:4,k:1,timer:.4})}
   else if(k==='t'){if(S.T.state==='away')S.T.timer=0}
   else if(k==='q'){if(S.Q.state==='away')S.Q.timer=0}
@@ -63,14 +70,16 @@ function admSummon(k){
   else if(k==='r'){if(S.R.state==='away')S.R.timer=0}
   else if(k==='l'){if(S.L.state==='away'&&!S.dark)startLume()}
   else if(k==='b'){if(S.B.state==='off'||S.B.state==='dead')bossStart()}
-  admSay(ADM_N[k]+' chamado.');
+  admSay(ADM_N[k]+(wait?' chamado: aparece quando o ataque atual acabar.':' chamado.'));
 }
 /* começa uma noite qualquer, mesmo bloqueada. sand = sem inimigos e relógio parado */
+function admClean(){if(MINI.close)MINI.close();if(LORE.closeAll)LORE.closeAll()}
 function admStart(n,sand){
-  selNight=n;startNight(n);
-  const c=admCfg();
+  admClean();selNight=n;startNight(n);
+  const c=admCfg(),a=admSA();
   if(sand){
-    ADM_KEYS.forEach(k=>{c.en[k]=0;admResetEnemy(k)});
+    if(a)a.list.forEach(e=>a.setOn(e[0],false));
+    else ADM_KEYS.forEach(k=>{c.en[k]=0;admResetEnemy(k)});
     ADM.fzTime=true;
     toast('Modo teste: sem inimigos e relógio parado. Chame os inimigos pelo painel ADM.',false,4200);
   }else ADM.fzTime=false;
@@ -78,7 +87,7 @@ function admStart(n,sand){
 }
 /* susto completo; fora de uma noite abre uma sala vazia para mostrar */
 function admJump(k){
-  const who=ADM_JK[k];if(!who||S.mode==='jump')return;
+  const who=k;if(!JUMP_DEF[who]||S.mode==='jump')return;
   if(S.mode!=='play')admStart(Math.max(0,Math.min(NIGHTS.length-1,selNight)),true);
   ADMUI.close();
   jumpscare(who,!ADM.real);
@@ -88,14 +97,20 @@ function admEndPreview(){
   const j=S.jump;if(!j)return;
   S.jump=null;S.mode='play';
   jumpLight.intensity=0;S.shake=0;cineReset();ambient(true);
-  const k=ADM_WHO[j.who];
-  admResetEnemy(k,true);
-  placeTeia(S.T.state==='tamper'||S.T.state==='zapped'?S.T.cam:-1);
+  const a=admSA();
+  if(a){JUMP_DEF[j.who].m().group.visible=false;a.resume()}
+  else{
+    const k=ADM_WHO[j.who];
+    if(k)admResetEnemy(k,true);
+    else JUMP_DEF[j.who].m().group.visible=false;/* personagem de outra noite mostrado na sala */
+    placeTeia(S.T.state==='tamper'||S.T.state==='zapped'?S.T.cam:-1);
+  }
   for(const x in cache)delete cache[x];
-  if(ADM.god)toast('Imortal: '+ADM_N[k]+' te pegaria. O jogo continua.',true,3200);
+  if(ADM.god)toast('Imortal: '+admName(j.who)+' te pegaria. O jogo continua.',true,3200);
 }
 function admBoss(a){
   if(!admPlay())return;
+  if(admSA()){admSay('O chefão só aparece na sala de segurança (noites 1, 2 e 5).');return}
   const B=S.B,c=admCfg();
   if(a==='start'){c.en.b=1;admResetEnemy('b');bossStart();admSay('Chefão em campo.');return}
   if(a==='stop'){c.en.b=0;admResetEnemy('b');admSay('Chefão fora de campo.');return}
@@ -211,23 +226,24 @@ const ADMUI=(()=>{
 
   const ab=(a,v,l,c)=>'<button type="button" class="ab'+(c?' '+c:'')+'" data-a="'+a+'"'+(v===undefined?'':' data-v="'+v+'"')+'>'+l+'</button>';
   const sec=(t,b)=>'<div class="adm-s"><h4>'+t+'</h4>'+b+'</div>';
-  const NN=['Jorjão','+ Teia','Rato e cia.','Chefão'];
+  const NN=['Sala','Sala II','Oficina','Sonho','Chefão','Festa'];
   const TABS=[
     ['noites','Noites',
-      sec('Começar noite','<div class="g4">'+NN.map((n,i)=>ab('start',i,'N'+(i+1)+'<small>'+n+'</small>')).join('')+'</div><div class="g1">'+ab('tog','sand','Sem inimigos (sandbox)')+'</div><p class="hint">Vale mesmo com a noite bloqueada. No sandbox o relógio fica parado e você chama os inimigos na aba Inimigos.</p>')
-      +sec('Relógio','<div class="rd" data-rd="clock"></div><div class="g3">'+['12 AM','1 AM','2 AM','3 AM','4 AM','5 AM'].map((h,i)=>ab('time',i,h)).join('')+'</div><div class="g2">'+ab('time','end','Pular para 5:56')+ab('win','','Vencer a noite','go')+'</div><div class="g5">'+[.5,1,2,4,8].map(s=>ab('speed',s,'×'+s)).join('')+'</div>')
-      +sec('Progresso e lore','<div class="g2">'+ab('unlock','','Liberar noites')+ab('resetProg','','Resetar progresso','warn')+ab('loreAll','','Liberar arquivos')+ab('loreClear','','Apagar arquivos','warn')+'</div><div class="g4">'+ab('lore',0,'Mini 1')+ab('lore',1,'Mini 2')+ab('lore',2,'Mini 3')+ab('lore',-1,'Arquivos')+'</div><p class="hint">Os minigames de lore abrem pelo menu: uma noite em andamento é encerrada.</p>')
+      sec('Começar noite','<div class="g3">'+NN.map((n,i)=>ab('start',i,'N'+(i+1)+'<small>'+n+'</small>')).join('')+'</div><div class="g1">'+ab('tog','sand','Sem inimigos (sandbox)')+'</div><p class="hint">Vale mesmo com a noite bloqueada. No sandbox o relógio fica parado e você chama os inimigos na aba Inimigos.</p>')
+      +sec('Relógio','<div class="rd" data-rd="clock"></div><div class="g3">'+['12 AM','1 AM','2 AM','3 AM','4 AM','5 AM'].map((h,i)=>ab('time',i,h)).join('')+'</div><div class="g2">'+ab('time','end','Pular para 5:56')+ab('win','','Vencer a noite','go')+'</div><div class="g5">'+[.5,1,2,4,8].map(s=>ab('speed',s,'×'+s)).join('')+'</div><p class="hint">Na noite 4, chegar às 6 AM sem fugir é derrota.</p>')
+      +sec('Progresso','<div class="g2">'+ab('unlock','','Liberar tudo')+ab('resetProg','','Resetar progresso','warn')+ab('noCakes','','Zerar bolos','warn')+ab('noCp','','Apagar save das 5 AM','warn')+'</div><p class="hint">Liberar tudo abre as 6 noites e dá os 5 bolos.</p>')
+      +sec('Minigames dos bolos','<div class="g3">'+['Ritmo','Memória','Martelo','Corrida','Fogo'].map((n,i)=>ab('mini',i,n)).join('')+'</div>')
+      +sec('Finais','<div class="g3">'+ab('fim','normal','Normal')+ab('fim','unlock','Libera noite 6')+ab('fim','true','Verdadeiro')+'</div>')
+      +sec('Lore','<div class="g4">'+ab('lore',0,'Lore 1')+ab('lore',1,'Lore 2')+ab('lore',2,'Lore 3')+ab('lore',-1,'Arquivos')+'</div><div class="g2">'+ab('loreAll','','Liberar arquivos')+ab('loreClear','','Apagar arquivos','warn')+'</div><p class="hint">Minigames e finais abrem pelo menu: uma noite em andamento é encerrada.</p>')
       +sec('Sair','<div class="g1">'+ab('menu','','Voltar ao menu')+'</div>')],
-    ['inimigos','Inimigos',
-      ADM_KEYS.map(k=>'<div class="en"><div class="nm"><b style="color:'+ADM_C[k]+'">'+ADM_N[k]+'</b><span data-st="'+k+'"></span></div><div class="eb">'+ab('on',k,'Ligado')+ab('call',k,'Chamar','go')+ab('rst',k,'Resetar')+'</div></div>').join('')
-      +'<div class="adm-s" style="margin-top:12px"><h4>Todos</h4><div class="g3">'+ab('allOn','','Ligar todos')+ab('allOff','','Desligar todos')+ab('allRst','','Resetar todos')+'</div><p class="hint">Chamar liga o inimigo se ele estiver desligado e faz ele aparecer agora.</p></div>'],
+    ['inimigos','Inimigos','<div id="admEn"></div>'],
     ['chefao','Chefão',
       sec('Estado','<div class="rd" data-rd="boss"></div>')
       +sec('Em campo','<div class="g2">'+ab('boss','start','Iniciar chefão','go')+ab('boss','stop','Tirar de campo')+'</div>')
       +sec('Vida e fases','<div class="g4">'+ab('boss','hit10','−10')+ab('boss','hit25','−25')+ab('boss','full','Cheia')+ab('boss','kill','Matar','warn')+'</div><div class="g3">'+ab('boss','p1','Fase 1')+ab('boss','p2','Fase 2')+ab('boss','p3','Fase 3')+'</div>')
       +sec('Ataques','<div class="g2">'+ab('boss','roar','Rugido')+ab('boss','charge','Investida')+ab('boss','dark','Apagão')+ab('boss','lurk','Voltar a rondar')+'</div><p class="hint">Rugido: lanterna na boca ou esconder. Investida: trinco da porta. Apagão: disjuntor e lanterna nos olhos.</p>')],
     ['sustos','Sustos',
-      sec('Jumpscares','<div class="jl">'+Object.keys(ADM_JK).map(k=>'<button type="button" class="ab" style="--c:'+ADM_C[k]+'" data-a="jump" data-v="'+k+'"><i></i>'+ADM_N[k]+'</button>').join('')+'</div><p class="hint">Toca o susto inteiro e o jogo continua. Fora de uma noite, abre uma sala vazia só para mostrar. A Teia não tem susto: ela quebra câmeras.</p>')
+      sec('Jumpscares','<div class="jl">'+ADM_JUMPS.map(x=>'<button type="button" class="ab" style="--c:'+x[2]+'" data-a="jump" data-v="'+x[0]+'"><i></i>'+x[1]+'</button>').join('')+'</div><p class="hint">Toca o susto inteiro e o jogo continua. Fora de uma noite, abre uma sala vazia só para mostrar. A Teia não tem susto: ela quebra câmeras.</p>')
       +sec('Opções','<div class="g1">'+ab('tog','real','O susto termina a noite (tela de derrota)')+'</div><p class="hint">Com Imortal ligado o jogo continua mesmo assim, a não ser que esta opção esteja ligada.</p>')],
     ['sala','Sala',
       sec('Equipamentos','<div class="g2">'+ab('fixFlash','','Consertar lanterna')+ab('flash','','Ligar/desligar lanterna')+ab('charge','','Recarregar choque')+ab('fixCams','','Consertar câmeras')+ab('breakCam','','Quebrar câmera atual')+ab('hideT','','Esconder/sair')+'</div>')
@@ -251,6 +267,17 @@ const ADMUI=(()=>{
   const snd=el.querySelector('#admSnd');
   Object.keys(SFX).filter(f=>typeof SFX[f]==='function').forEach(f=>{snd.insertAdjacentHTML('beforeend',ab('snd',f,f))});
 
+  let enFor=null;
+  function renderEn(){
+    const a=admSA(),key=a?S.set:'office';
+    if(key===enFor)return;enFor=key;
+    const list=a?a.list:ADM_KEYS.map(k=>[k,ADM_N[k],ADM_C[k]]);
+    el.querySelector('#admEn').innerHTML='<p class="hint" style="margin:0 0 4px">'+(a?a.title:'Sala de segurança (noites 1, 2 e 5). As noites 3, 4 e 6 mostram os personagens delas quando começam.')+'</p>'
+      +list.map(e=>'<div class="en"><div class="nm"><b style="color:'+e[2]+'">'+e[1]+'</b><span data-st="'+e[0]+'"></span></div><div class="eb">'+ab('on',e[0],'Ligado')+ab('call',e[0],'Chamar','go')+ab('rst',e[0],'Resetar')+'</div></div>').join('')
+      +'<div class="adm-s" style="margin-top:12px"><h4>Todos</h4><div class="g3">'+ab('allOn','','Ligar todos')+ab('allOff','','Desligar todos')+ab('allRst','','Resetar todos')+'</div><p class="hint">Chamar liga o inimigo se ele estiver desligado e faz ele aparecer agora. Feche o painel para ver.</p></div>'
+      +(a?sec('Atalhos da noite','<div class="g2">'+a.tools.map(t=>ab('tool',t[0],t[1])).join('')+'</div>'):'');
+  }
+  const enName=(a,v)=>(a.list.find(e=>e[0]===v)||[v,v])[1];
   function setTab(t){
     tab=t;
     el.querySelectorAll('.adm-t button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===t?'true':'false'));
@@ -273,34 +300,40 @@ const ADMUI=(()=>{
     time:v=>{admTime(v);if(S.mode==='play')say('Relógio: '+fmtClock()+'.')},
     win:()=>{if(admPlay())win()},
     speed:v=>{ADM.speed=+v;say('Velocidade ×'+v+'.')},
-    unlock:()=>{progress.unlocked=NIGHTS.length;writeSave(progress);refreshNights();say('Todas as noites liberadas.')},
-    resetProg:()=>{progress.unlocked=1;delete progress.boss;writeSave(progress);selNight=Math.min(selNight,progress.unlocked-1);refreshNights();say('Progresso resetado: só a noite 1.')},
+    unlock:()=>{progress.unlocked=NIGHT_BOSS+1;progress.beat5=1;progress.cakes=[1,1,1,1,1];writeSave(progress);refreshNights();say('6 noites liberadas, com os 5 bolos.')},
+    resetProg:()=>{progress.unlocked=1;delete progress.boss;delete progress.beat5;delete progress.trueEnd;progress.checkpoint=0;progress.cakes=[0,0,0,0,0];writeSave(progress);selNight=0;refreshNights();say('Progresso resetado: só a noite 1.')},
     loreAll:()=>{admLore(true);say('Todos os arquivos liberados.')},
     loreClear:()=>{admLore(false);say('Arquivos apagados.')},
     lore:v=>admLoreGame(+v),
-    menu:()=>{close();showTitle()},
-    on:v=>{const c=admCfg();admEnable(v,!c.en[v]);say(ADM_N[v]+(c.en[v]?' ligado.':' desligado.'))},
-    call:v=>admSummon(v),
-    rst:v=>{admResetEnemy(v);say(ADM_N[v]+' resetado.')},
-    allOn:()=>{ADM_KEYS.forEach(k=>admEnable(k,true));say('Todos ligados.')},
-    allOff:()=>{ADM_KEYS.forEach(k=>admEnable(k,false));say('Todos desligados.')},
-    allRst:()=>{ADM_KEYS.forEach(k=>admResetEnemy(k));say('Todos resetados.')},
+    mini:v=>{admClean();showTitle();close();MINI.play(+v,()=>{refreshNights()})},
+    fim:v=>{admClean();showTitle();close();MINI.ending(v,()=>{refreshNights()})},
+    noCakes:()=>{progress.cakes=[0,0,0,0,0];writeSave(progress);refreshNights();say('Bolos zerados.')},
+    noCp:()=>{progress.checkpoint=0;writeSave(progress);say('Save das 5 AM apagado.')},
+    tool:v=>{const a=admSA();if(a&&admPlay()&&!S.jump)say(a.tool(v))},
+    menu:()=>{close();admClean();showTitle()},
+    on:v=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.setOn(v,!a.isOn(v));say(enName(a,v)+(a.isOn(v)?': ligado.':': desligado.'));return}
+      const c=admCfg();admEnable(v,!c.en[v]);say(ADM_N[v]+(c.en[v]?' ligado.':' desligado.'))},
+    call:v=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.call(v);say(enName(a,v)+': chamado.');return}admSummon(v)},
+    rst:v=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.reset(v);say(enName(a,v)+': resetado.');return}admResetEnemy(v);say(ADM_N[v]+' resetado.')},
+    allOn:()=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.list.forEach(e=>a.setOn(e[0],true))}else ADM_KEYS.forEach(k=>admEnable(k,true));say('Todos ligados.')},
+    allOff:()=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.list.forEach(e=>a.setOn(e[0],false))}else ADM_KEYS.forEach(k=>admEnable(k,false));say('Todos desligados.')},
+    allRst:()=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.list.forEach(e=>a.reset(e[0]))}else ADM_KEYS.forEach(k=>admResetEnemy(k));say('Todos resetados.')},
     boss:v=>admBoss(v),
     jump:v=>admJump(v),
     fixFlash:()=>{admFixFlash();say('Lanterna consertada.')},
-    flash:()=>{if(admPlay())toggleLight()},
+    flash:()=>{if(admOffice())toggleLight()},
     charge:()=>{S.shock.charge=1;say('Choque carregado.')},
     fixCams:()=>{S.cams.forEach(c=>{c.broken=false;c.rebooting=false;c.reboot=0});say('Câmeras consertadas.')},
-    breakCam:()=>{if(admPlay()){S.cams[S.camIdx].broken=true;say('Câmera '+(S.camIdx+1)+' quebrada.')}},
-    hideT:()=>{if(admPlay())toggleHide()},
+    breakCam:()=>{if(admOffice()){S.cams[S.camIdx].broken=true;say('Câmera '+(S.camIdx+1)+' quebrada.')}},
+    hideT:()=>{if(admOffice())toggleHide()},
     dark:()=>{
-      if(!admPlay())return;
+      if(!admOffice())return;
       if(S.dark){S.admDark=false;blackoutOff();say('Luz de volta.')}
       else{S.admDark=true;S.brkNeed=5;blackoutOn('Apagão de teste: aperte o disjuntor (B).');say('Apagão ligado.')}
     },
-    brk:()=>{if(admPlay()){if(S.dark)breakerTap();else say('Sem apagão: nada para consertar.')}},
-    flick:()=>{if(admPlay()){S.flick=1;SFX.glitch()}},
-    amb:()=>{if(admPlay()){ambientEvent();say('Evento de ambiente tocado.')}},
+    brk:()=>{if(admOffice()){if(S.dark)breakerTap();else say('Sem apagão: nada para consertar.')}},
+    flick:()=>{if(admOffice()){S.flick=1;SFX.glitch()}},
+    amb:()=>{if(admOffice()){ambientEvent();say('Evento de ambiente tocado.')}},
     snd:v=>{initAudio();try{SFX[v](0)}catch(e){say('Som '+v+' precisa de argumentos.')}}
   };
   el.addEventListener('click',e=>{
@@ -318,10 +351,13 @@ const ADMUI=(()=>{
     [.5,1,2,4,8].forEach(s=>setP('[data-a="speed"][data-v="'+s+'"]',ADM.speed===s));
     for(let i=0;i<NIGHTS.length;i++)setP('[data-a="start"][data-v="'+i+'"]',S.mode==='play'&&S.night===i);
     if(tab==='inimigos'){
-      ADM_KEYS.forEach(k=>{
-        const s=el.querySelector('[data-st="'+k+'"]');if(s)s.textContent=admStatus(k);
+      renderEn();
+      const a=admSA();
+      (a?a.list.map(e=>e[0]):ADM_KEYS).forEach(k=>{
+        const on=a?a.isOn(k):!!S.cfg.en[k];
+        const s=el.querySelector('[data-st="'+k+'"]');if(s)s.textContent=a?(on?a.status(k):'desligado'):admStatus(k);
         const b=el.querySelector('[data-a="on"][data-v="'+k+'"]');
-        if(b){const on=!!S.cfg.en[k];b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Ligado':'Desligado'}
+        if(b){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Ligado':'Desligado'}
       });
     }
     if(tab==='noites'){
@@ -337,7 +373,10 @@ const ADMUI=(()=>{
   let fpsN=0,fpsT=0,fps=0,uiT=0;
   function dbgText(){
     const J=S.J,Q=S.Q,T=S.T,E=S.E,R=S.R,L=S.L,B=S.B,en=S.cfg.en,f=(k,s)=>en[k]?s:'('+ADM_N[k]+' off)';
-    const ri=renderer.info&&renderer.info.render;
+    const ri=renderer.info&&renderer.info.render,a=admSA();
+    if(a)return['FPS '+fps+(ri?' · '+ri.calls+' chamadas · '+Math.round(ri.triangles/1000)+'k tri':''),
+      'Noite '+(S.night+1)+' · '+S.t.toFixed(0)+'/'+S.cfg.dur+'s · '+S.mode+(ADM.god?' · IMORTAL':'')+(ADM.fzTime?' · RELÓGIO PARADO':'')+(ADM.fzEn?' · INIMIGOS PARADOS':''),
+      a.info()].concat(a.list.map(e=>e[1]+': '+(a.isOn(e[0])?a.status(e[0]):'off')),['vel ×'+ADM.speed]).join('\n');
     return[
       'FPS '+fps+(ri?' · '+ri.calls+' chamadas · '+Math.round(ri.triangles/1000)+'k tri':''),
       'Noite '+(S.night+1)+' · '+S.t.toFixed(0)+'/'+S.cfg.dur+'s · '+S.mode+(ADM.god?' · IMORTAL':'')+(ADM.fzTime?' · RELÓGIO PARADO':'')+(ADM.fzEn?' · INIMIGOS PARADOS':''),

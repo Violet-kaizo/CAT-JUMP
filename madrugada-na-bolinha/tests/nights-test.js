@@ -40,9 +40,31 @@ for(let i=0;i<3;i++){await ev(i=>{const V=__g.mod.BASE,n=__g.mod.DREAM.NL[i];V.x
 ok(await ev(()=>__g.mod.BASE.lights===3&&__g.mod.BASE.keyOn),P+'n4 três luzes fazem a chave aparecer');
 await ev(()=>{const V=__g.mod.BASE,k=__g.mod.DREAM.keyG.position;V.x=k.x;V.z=k.z});await step(2);
 ok(await ev(()=>__g.mod.BASE.hasKey),P+'n4 pegar a chave');
-await ev(()=>{const V=__g.mod.BASE,s=__g.mod.baseCS;V.x=20*s;V.z=4*s;__g.mod.DREAM.interact()});await step(2);
+/* andando de verdade (com colisão), dá pra chegar em tudo? */
+const alc=await ev(()=>{const D=__g.mod.DREAM,V=__g.mod.BASE,s=__g.mod.baseCS,st=.25,seen=new Set(),q=[[V.x,V.z]],pts=[];
+  const G=__g.mod.baseGrid,d=__g.mod.DOORC;d.forEach(c=>{G[c[1]][c[0]]='.'});
+  V.x=20*s;V.z=24.5*s;q[0]=[V.x,V.z];
+  while(q.length){const[x,z]=q.pop(),k=Math.round(x/st)+','+Math.round(z/st);if(seen.has(k))continue;seen.add(k);pts.push([x,z]);for(const[a,b]of[[st,0],[-st,0],[0,st],[0,-st]])if(!D.blocked(x+a,z+b)&&!seen.has(Math.round((x+a)/st)+','+Math.round((z+b)/st)))q.push([x+a,z+b])}
+  d.forEach(c=>{G[c[1]][c[0]]='D'});
+  const near=(x,z,r)=>pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<r);
+  const bad=[];
+  [[35,15],[5,14],[7,22],[32,22],[6,4],[34,5]].forEach(c=>{if(!near((c[0]+.5)*s,(c[1]+.5)*s,1.8))bad.push('luz '+c)});
+  [[36,18],[3,16],[36,4],[3,3],[4,25]].forEach(c=>{if(!near((c[0]+.5)*s,(c[1]+.5)*s,1.3))bad.push('chave '+c)});
+  D.LOCK.forEach((l,i)=>{if(!near(l.ox,l.z,1.3))bad.push('armário '+i)});
+  if(!near(20*s,3.5*s,3.6))bad.push('porta');
+  if(!pts.some(p=>p[1]<3*s))bad.push('saída');
+  return bad});
+ok(!alc.length,P+'n4 tudo alcançável a pé: '+alc.join(' | '));
+/* do salão até a saída pelo lado do palco, andando */
+await ev(()=>{const V=__g.mod.BASE,s=__g.mod.baseCS;V.x=14.5*s;V.z=7*s;V.yaw=0});
+await h.page.keyboard.down('KeyW');await step(60);await h.page.keyboard.up('KeyW');
+ok(await ev(()=>__g.mod.BASE.z<5*__g.mod.baseCS),P+'n4 passa pelo lado do palco');
+await ev(()=>{const V=__g.mod.BASE,s=__g.mod.baseCS;V.z=4.5*s;V.yaw=-Math.PI/2});
+await h.page.keyboard.down('KeyW');await step(Math.round(5.5*2.5/3.1/.05));await h.page.keyboard.up('KeyW');
+ok(await ev(()=>Math.abs(__g.mod.BASE.x-20*__g.mod.baseCS)<1.5),P+'n4 corredor atrás do palco: '+await ev(()=>__g.mod.BASE.x));
+await ev(()=>{const V=__g.mod.BASE,s=__g.mod.baseCS;V.x=20*s;V.yaw=0;__g.mod.DREAM.interact()});await step(2);
 ok(await ev(()=>__g.mod.BASE.doorOpen),P+'n4 abrir a porta com a chave');
-await ev(()=>{const V=__g.mod.BASE,s=__g.mod.baseCS;V.x=20*s;V.z=2.5*s});await step(3);
+await h.page.keyboard.down('KeyW');await step(80);await h.page.keyboard.up('KeyW');
 ok(await ev(()=>__g.S.mode!=='play'&&__g.S.mode!=='jump'),P+'n4 sair pela porta vence: '+await mode());
 await ev(()=>__g.MINI.skip&&__g.MINI.skip());
 await night(3);await ev(()=>{const V=__g.mod.BASE;V.M.wait=0;V.M.x=V.x+.3;V.M.z=V.z});await step(5);

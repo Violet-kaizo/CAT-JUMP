@@ -126,6 +126,7 @@ const DONO=(function(){
   m.update(0,0,{});return m;
 })();
 ALL_MODELS.push(DONO);DONO.group.visible=false;scene.add(DONO.group);
+DEATH_TXT.dono='O Dono pegou você.';
 JUMP_DEF.dono={m:()=>DONO,sfx:'scareB',dur:2,rise:.3,d0:3.4,d1:.9,hy:-.12,fy:-2.3,col:0xff3a2a,zoom:9,pose:()=>({scare:1})};
 /* máscaras da vitrine */
 function mask(kind){
@@ -164,7 +165,7 @@ const hour=()=>Math.min(5,Math.floor(S.t/60));
 const HINT={door:'Ele entrou pela porta. Segure a porta do lado das batidas até ele desistir.',hands:'As mãos chegaram. Toque duas vezes em cada uma antes que alcancem a mesa.',
   maskS:'A máscara sorria: feche os olhos e não acenda a lanterna.',maskA:'A máscara estava zangada: aponte a lanterna para ela.',candles:'No apagão, toque nas cinco velas antes que os olhos cheguem.'};
 function reset(){
-  Object.assign(V,{placed:0,given:0,next:6,last:'',eyes:false,lampOn:false,lampHold:0,msg:'',cp:false,yaw:0,yawT:0,ending:false});
+  Object.assign(V,{placed:0,given:0,next:6,last:'',eyes:false,lampOn:false,lampHold:0,msg:'',cp:false,yaw:0,yawT:0,ending:false,en:{doorL:1,doorR:1,hands:1,smile:1,angry:1,candles:1}});
   P=null;endT=0;
   ['L','R'].forEach(k=>{const d=doors[k];d.held=false;d.k=0;d.g.position.y=3.9});
   CANDLES.forEach(c=>{c.lit=true});HANDS.forEach(h=>{h.g.visible=false});MASK.smile.visible=MASK.angry.visible=false;eyesA.forEach(e=>{e.visible=false});
@@ -199,9 +200,16 @@ function light(i){
   const c=CANDLES[i];if(!P||P.type!=='candles'||c.lit)return;c.lit=true;SFX.click();tone(500+i*110,.3,{type:'triangle',v:.16});
   if(CANDLES.every(q=>q.lit))done('A luz voltou.');
 }
+const typeOn=t=>t==='door'?V.en.doorL||V.en.doorR:t==='mask'?V.en.smile||V.en.angry:V.en[t];
+function spawn(t){
+  let side;if(t==='door'&&!(V.en.doorL&&V.en.doorR))side=V.en.doorL?'L':'R';
+  start(t,side);
+  if(t==='mask'&&!(V.en.smile&&V.en.angry))P.face=V.en.smile?'smile':'angry';
+}
 function updThreat(dt){
-  if(!P){if(S.t<S.cfg.dur-7&&!ADM.fzEn){V.next-=dt;if(V.next<=0){const h=hour();const pool=(h<1?['door','hands']:h<2?['door','hands','mask']:['door','hands','mask','candles']).filter(x=>x!==V.last);start(pool[Math.floor(Math.random()*pool.length)])}}return}
-  P.t+=ADM.fzEn?0:dt;const sx=P.side==='L'?-1:1,d=doors[P.side];
+  if(ADM.fzEn)return;
+  if(!P){if(S.t<S.cfg.dur-7){V.next-=dt;if(V.next<=0){const h=hour();const all=(h<1?['door','hands']:h<2?['door','hands','mask']:['door','hands','mask','candles']).filter(typeOn);const pool=all.filter(x=>x!==V.last);const from=pool.length?pool:all;if(from.length)spawn(from[Math.floor(Math.random()*from.length)]);else V.next=3}}return}
+  P.t+=dt;const sx=P.side==='L'?-1:1,d=doors[P.side];
   if(P.type==='door'){
     if(P.state==='walk'){if(Math.floor(P.t*2.4)!==P.step){P.step=Math.floor(P.t*2.4);SFX.step(sx*.9)}if(P.t>=P.walkT){P.state='at';P.t=0;SFX.knock()}}
     else if(P.state==='at'){
@@ -301,9 +309,31 @@ function syncHud(){
   HC.forEach((b,i)=>{if(P&&P.type==='candles'&&!CANDLES[i].lit)KIT.pin(b,CANDLES[i].p);else b.hidden=true});
 }
 
+/* ---------- painel de ADM ---------- */
+const isAtk=id=>!!P&&(id==='doorL'||id==='doorR'?P.type==='door'&&P.side===id.slice(-1):id==='smile'||id==='angry'?P.type==='mask'&&P.face===id:P.type===id);
+const admParty={
+  title:'Noite 6 · A última festa',
+  list:[['doorL','Porta esquerda','#ff3a2a'],['doorR','Porta direita','#ff3a2a'],['hands','Mãos','#c8a070'],['smile','Máscara sorrindo','#ffd23f'],['angry','Máscara zangada','#ff5a4a'],['candles','Apagão das velas','#4be8ff']],
+  isOn:id=>!!V.en[id],
+  reset:id=>{if(isAtk(id)){if(P.type==='candles')CANDLES.forEach(c=>{c.lit=true});done()}},
+  setOn(id,on){V.en[id]=on?1:0;if(!on)this.reset(id)},
+  call(id){V.en[id]=1;CANDLES.forEach(c=>{c.lit=true});P=null;V.lampOn=false;
+    if(id==='doorL'||id==='doorR')start('door',id.slice(-1));
+    else if(id==='smile'||id==='angry'){start('mask');P.face=id}
+    else start(id)},
+  status:id=>isAtk(id)?'atacando':'esperando',
+  resume(){adopt(sc,DONO);P=null;V.next=5;V.eyes=V.lampOn=false;doors.L.held=doors.R.held=false;CANDLES.forEach(c=>{c.lit=true});HANDS.forEach(h=>{h.g.visible=false})},
+  info:()=>'Bolo '+V.placed+'/5 · fatias na mão '+(V.given-V.placed),
+  tools:[['slice','Dar uma fatia'],['cake','Completar o bolo'],['five','Ir para as 5 AM']],
+  tool(id){
+    if(id==='slice'){if(V.given>=5)return'As 5 fatias já saíram.';V.given++;return'Uma fatia na mão.'}
+    if(id==='cake'){V.given=V.placed=5;return'Bolo completo. Falta chegar às 6 AM.'}
+    S.t=S.cfg.checkpointAt;return'5 AM.'}
+};
+
 /* ---------- ciclo do cenário ---------- */
 regSet('final',{
-  scene:sc,
+  scene:sc,adm:admParty,
   enter(n,cfg){
     buildHud();reset();camera.rotation.order='YXZ';
     ALL_MODELS.forEach(m=>{m.group.visible=false});adopt(sc,DONO);

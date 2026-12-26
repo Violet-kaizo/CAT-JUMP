@@ -2808,6 +2808,7 @@ function updateGame(dt){
 const SETS={};
 /* modelos que o susto precisa esconder/mostrar (cada agente que criar um personagem faz ALL_MODELS.push(MODELO)) */
 const ALL_MODELS=[JORJAO,QUEIJO,ELASTICO,RETALHO,LUME,BOLINHAO];
+const OFFICE_MODELS=ALL_MODELS.slice();/* os das outras noites nunca ficam na sala */
 const ADOPTED=new Set();
 function regSet(name,def){SETS[name]=Object.assign({name,scene:null},def);return SETS[name]}
 function curSet(){return SETS[S.set]||null}
@@ -2839,6 +2840,7 @@ function leaveSet(){
   const st=SETS[S.set];
   if(st&&st.exit){try{st.exit()}catch(e){console.error(e)}}
   reclaimAll();ATK.clear();
+  ALL_MODELS.forEach(m=>{if(!OFFICE_MODELS.includes(m))m.group.visible=false});
   S.set='office';S.sv={};stage.dataset.set='office';
 }
 
@@ -4811,7 +4813,7 @@ st.textContent='.hot{position:absolute;width:58px;height:58px;margin:-29px 0 0 -
 +'.nhud .chip{padding:6px 12px;border-radius:999px;background:rgba(8,6,14,.72);border:1px solid rgba(255,255,255,.2);font-size:.82rem}'
 +'.nhud .chip b{color:#ffe27a}.nhud .chip .mbar{display:inline-block;width:70px;height:8px;margin-left:6px;border-radius:5px;background:#222;overflow:hidden;vertical-align:middle}.nhud .chip .mbar i{display:block;height:100%;background:#ffd23f}'
 +'.nhud .nwarn{align-self:center;max-width:86vw;text-align:center;font-weight:700;color:#ffd0c4;text-shadow:0 1px 6px #000,0 0 2px #000;min-height:1.4em;pointer-events:none;padding:0 10px}'
-+'.nhud .nbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:max(10px,env(safe-area-inset-bottom,0px));padding:0 8px}.nhud .nbar .btn{min-height:50px;min-width:96px;pointer-events:auto;touch-action:none}.nhud .nbar .btn[hidden]{display:none}.nhud .nbar .btn.held{background:#ffd23f;color:#1a1008}'
++'.nhud .nbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:max(10px,env(safe-area-inset-bottom,0px));padding:0 8px;pointer-events:none}.nhud .nbar .btn{min-height:50px;min-width:96px;pointer-events:auto;touch-action:none}.nhud .nbar .btn[hidden]{display:none}.nhud .nbar .btn.held{background:#ffd23f;color:#1a1008}'
 +'@media (max-width:520px) and (orientation:portrait){.stage .nhud .ntop{margin-top:112px}}'
 +'@media (orientation:portrait){.stage .nhud .nbar{margin-bottom:calc(58px + env(safe-area-inset-bottom,0px))}}';
 document.head.appendChild(st);
@@ -4850,7 +4852,7 @@ const CIRC=[],AABB=[];
 function aabbCells(x0,y0,x1,y1){AABB.push([x0*CS,y0*CS,(x1+1)*CS,(y1+1)*CS])}
 [13,17,22,26].forEach(x=>[12,17].forEach(y=>CIRC.push([wx(x),wx(y),.85])));
 CIRC.push([wx(5),wx(23),.85],[wx(34),wx(23),.85],[wx(4),wx(3),.5],[wx(7),wx(3),.5]);
-aabbCells(15,4,24,5);aabbCells(3,10,6,10);aabbCells(33,12,36,12);aabbCells(33,17,36,17);aabbCells(32,3,33,3);aabbCells(35,3,36,3);
+aabbCells(15,5,24,5);aabbCells(3,10,6,10);aabbCells(33,12,36,12);aabbCells(33,17,36,17);aabbCells(32,3,33,3);aabbCells(35,3,36,3);
 function propBlocked(x,z){
   for(const c of CIRC)if(Math.hypot(x-c[0],z-c[1])<c[2]+.28)return true;
   for(const b of AABB)if(x>b[0]-.28&&x<b[2]+.28&&z>b[1]-.28&&z<b[3]+.28)return true;
@@ -4900,9 +4902,9 @@ CIRC.forEach((c,i)=>{if(c[2]<.6)return;const cloth=mat(TC[i%4],{roughness:.85});
   ch.rotation.z=Math.PI;ch.rotation.y=i;add(ch,c[0]+.9,WH-.3,c[1]-.6);
 });
 /* palco com bolo gigante e cortinas */
-add(box(10*CS,.7,2*CS,mWood),20*CS,.35,5*CS);
-[[1.3,.6,0xf7c6da],[1.0,.5,0xfff0d0],[.7,.45,0xc6d8ff]].reduce((y,l,i)=>{add(cyl(l[0],l[0],l[1],mat(l[2],{roughness:.6}),32),wx(23),y+l[1]/2,wx(4));
-  for(let k=0;k<14-i*3;k++){const a=k/(14-i*3)*TAU;add(sph(.09,mat(0xffffff,{roughness:.5}),8,6),wx(23)+Math.cos(a)*l[0],y+l[1],wx(4)+Math.sin(a)*l[0])}return y+l[1]},.7);
+add(box(10*CS,.7,CS,mWood),20*CS,.35,5.5*CS);
+[[1.3,.6,0xf7c6da],[1.0,.5,0xfff0d0],[.7,.45,0xc6d8ff]].reduce((y,l,i)=>{add(cyl(l[0],l[0],l[1],mat(l[2],{roughness:.6}),32),wx(23),y+l[1]/2,wx(5));
+  for(let k=0;k<14-i*3;k++){const a=k/(14-i*3)*TAU;add(sph(.09,mat(0xffffff,{roughness:.5}),8,6),wx(23)+Math.cos(a)*l[0],y+l[1],wx(5)+Math.sin(a)*l[0])}return y+l[1]},.7);
 for(const s of[0,1])for(let k=0;k<5;k++)add(cyl(.14,.17,3.2,mat(0x9a1438,{roughness:.9}),10),(s?23.9+k*.11:16.1-k*.11)*CS,1.6,4.1*CS);
 /* fliperamas, balcões e armários */
 for(let i=0;i<4;i++){const cab=new THREE.Group();cab.add(at(box(.8,1.6,.6,mat(0x2a1a50,{roughness:.5})),0,.8,0));cab.add(at(box(.62,.46,.04,emi([0xff3a8a,0x3affc0,0xffe03a,0x3a8aff][i],1.5)),0,1.22,.31));cab.add(at(box(.82,.24,.66,emi([0xffe03a,0xff3a8a,0x3a8aff,0x3affc0][i],.8)),0,1.72,0));add(cab,wx(3+i),0,wx(10)-.2)}
@@ -4931,7 +4933,7 @@ const LAMPSPOT=[[3,35,15],[4,5,14],[5,7,22],[6,32,22],[7,6,4],[8,34,5]];
 const NL=[0,1,2].map(()=>{const g=new THREE.Group(),m=emi(0x4a3a80,1),star=M(starG3,m,false);star.position.y=1.45;g.add(star);g.add(at(cyl(.05,.05,1.1,mMetal,8),0,.55,0));g.add(at(cyl(.3,.36,.08,mMetal,18),0,.04,0));
   const gl=glowSprite(0xffe08a,1.8,0);gl.position.y=1.45;g.add(gl);const L=new THREE.PointLight(0xffe0a0,.12,11,1.4);L.position.y=1.7;g.add(L);sc.add(g);return{g,m,star,gl,L,lit:false,room:0,x:0,z:0}});
 /* chave-lua */
-const KEYSPOTS=[[36,18],[3,16],[36,3],[3,3],[4,25]];
+const KEYSPOTS=[[36,18],[3,16],[36,4],[3,3],[4,25]];
 const keyG=new THREE.Group();sc.add(keyG);
 keyG.add(M(new THREE.TorusGeometry(.2,.055,10,26,4.7),mGold));keyG.add(at(box(.07,.5,.07,mGold),0,-.43,0));keyG.add(at(box(.18,.07,.07,mGold),.1,-.6,0));keyG.add(at(box(.13,.07,.07,mGold),.08,-.46,0));
 {const beam=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,4,10,1,true),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=.8;keyG.add(beam);
@@ -5066,7 +5068,7 @@ const V={},keys={};
 let hud=null,joyEl=null,joy={x:0,y:0},drag=null,mapCv=null,mapT=0;
 const seen=new Uint8Array(GW*GH);
 function reset(){
-  Object.assign(V,{x:wx(20),z:wx(24),yaw:0,pitch:0,bob:0,lights:0,hasKey:false,keyOn:false,doorOpen:false,bat:1,lampOn:false,msg:'',msgT:0,step:0,roll:0,glT:rand(18,30),hb:0,hidden:null,
+  Object.assign(V,{en:{maestro:1,guests:1},x:wx(20),z:wx(24),yaw:0,pitch:0,bob:0,lights:0,hasKey:false,keyOn:false,doorOpen:false,bat:1,lampOn:false,msg:'',msgT:0,step:0,roll:0,glT:rand(18,30),hb:0,hidden:null,
     M:{x:wx(12),z:wx(12),dx:0,dz:1,state:'patrol',see:0,lost:0,goal:null,flow:null,pt:0,ph:0,wait:9},
     G:GUEST.map((m,i)=>({on:false,x:0,z:0,ry:0,seen:true,flow:null,pt:0,wake:i===0?26:1e9}))});
   seen.fill(0);keyG.visible=false;DOORC.forEach(c=>{G[c[1]][c[0]]='D'});exitDoor.position.y=0;
@@ -5085,16 +5087,19 @@ function target(){
   const l=LOCK.find(l=>near(l.ox,l.z,1.3));if(l)return{t:'Esconder',k:'hide',l};
   return null;
 }
+function lightLamp(n){n.lit=true;V.lights++;V.bat=1;n.m.emissive.setHex&&n.m.emissive.setHex(0xffd86a);n.m.emissiveIntensity=2.2;n.gl.material.opacity=.75;n.L.intensity=1.5;roomL[n.room].intensity=1.15;SFX.bell();flashScreen('rgba(255,230,150,.3)',120);
+    if(V.G[V.lights])V.G[V.lights].wake=S.t+9;
+    if(V.lights===3){const far=KEYSPOTS.map(k=>[wx(k[0]),wx(k[1])]).sort((a,b)=>Math.hypot(b[0]-V.x,b[1]-V.z)-Math.hypot(a[0]-V.x,a[1]-V.z));const k=far[Math.floor(Math.random()*2)];keyG.position.set(k[0],1.3,k[1]);keyG.visible=true;V.keyOn=true;say('A chave apareceu! Siga o facho dourado.',4200)}
+    else say('Uma luz acesa. O sonho se mexeu… ('+V.lights+'/3)',3000)
+}
+function openDoor(){V.doorOpen=true;DOORC.forEach(c=>{G[c[1]][c[0]]='.'});SFX.bell();SFX.slam();say('A porta abriu! Atravesse a luz!',3200)}
 function interact(){
   const a=target();
   if(!a){say(V.doorOpen?'Corra para a porta!':V.hasKey?'Leve a chave até a porta SAÍDA, atrás do palco.':V.keyOn?'A chave apareceu. Siga o facho dourado.':'Ache as estrelas apagadas e acenda.');return}
   if(a.k==='out'){V.hidden=null;SFX.creak(0);return}
   if(a.k==='hide'){const M_=V.M;V.hidden=a.l;V.lampOn=false;V.yaw=a.l.side>0?-Math.PI/2:Math.PI/2;V.pitch=0;SFX.creak(0);if(M_.state==='chase'&&M_.see>0){M_.caughtHide=a.l}return}
-  if(a.k==='lamp'){const n=a.n;n.lit=true;V.lights++;V.bat=1;n.m.emissive.setHex&&n.m.emissive.setHex(0xffd86a);n.m.emissiveIntensity=2.2;n.gl.material.opacity=.75;n.L.intensity=1.5;roomL[n.room].intensity=1.15;SFX.bell();flashScreen('rgba(255,230,150,.3)',120);
-    if(V.G[V.lights])V.G[V.lights].wake=S.t+9;
-    if(V.lights===3){const far=KEYSPOTS.map(k=>[wx(k[0]),wx(k[1])]).sort((a,b)=>Math.hypot(b[0]-V.x,b[1]-V.z)-Math.hypot(a[0]-V.x,a[1]-V.z));const k=far[Math.floor(Math.random()*2)];keyG.position.set(k[0],1.3,k[1]);keyG.visible=true;V.keyOn=true;say('A chave apareceu! Siga o facho dourado.',4200)}
-    else say('Uma luz acesa. O sonho se mexeu… ('+V.lights+'/3)',3000);return}
-  if(a.k==='door'){if(!V.hasKey){say('Trancada. Falta a chave.');SFX.miss();return}V.doorOpen=true;DOORC.forEach(c=>{G[c[1]][c[0]]='.'});SFX.bell();SFX.slam();say('A porta abriu! Atravesse a luz!',3200)}
+  if(a.k==='lamp'){lightLamp(a.n);return}
+  if(a.k==='door'){if(!V.hasKey){say('Trancada. Falta a chave.');SFX.miss();return}openDoor()}
 }
 /* ---------- caminho e visão ---------- */
 function flowFrom(cx,cy){
@@ -5153,11 +5158,48 @@ function updGuests(dt){
     if(d<.85&&!V.hidden&&!ADM.fzEn){jumpscare('convidado')}
   });
 }
+/* ---------- painel de ADM ---------- */
+const farMaestro=()=>Object.assign(V.M,{x:wx(12),z:wx(12),state:'patrol',see:0,lost:0,goal:null,flow:null,wait:9,caughtHide:null});
+const noGuests=()=>V.G.forEach((q,i)=>{q.on=false;q.wake=i===0?S.t+26:(i<=V.lights?S.t+9:1e9)});
+/* um canto livre a alguns passos do jogador; front = na frente dele */
+function admSpot(front){
+  const d=flowFrom(cellOf(V.x),cellOf(V.z));let best=null,bs=-1e9;
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const v=d[j*GW+i];if(v<3||v>5)continue;const x=wx(i),z=wx(j);if(propBlocked(x,z))continue;
+    const l=Math.hypot(x-V.x,z-V.z)||1,c=(-Math.sin(V.yaw)*(x-V.x)-Math.cos(V.yaw)*(z-V.z))/l,s=(front?c:-c)+(los(V.x,V.z,x,z)===front?1:0);
+    if(s>bs){bs=s;best=[x,z]}}
+  return best;
+}
+const admDream={
+  title:'Noite 4 · Sonho',
+  list:[['maestro','Maestro','#b06aff'],['guests','Convidados','#c8d8ff']],
+  isOn:id=>!!V.en[id],
+  reset:id=>{id==='maestro'?farMaestro():noGuests()},
+  setOn(id,on){V.en[id]=on?1:0;this.reset(id)},
+  call(id){V.en[id]=1;const p=admSpot(id==='maestro')||[wx(12),wx(12)];
+    if(id==='maestro'){const l=Math.hypot(V.x-p[0],V.z-p[1])||1;Object.assign(V.M,{x:p[0],z:p[1],dx:(V.x-p[0])/l,dz:(V.z-p[1])/l,state:'chase',see:1,lost:0,goal:null,flow:null,last:[V.x,V.z],wait:1.5,caughtHide:null})}
+    else{const q=V.G.find(q=>!q.on)||V.G[0];Object.assign(q,{x:p[0],z:p[1],on:true,seen:true,flow:null})}},
+  status(id){
+    if(id==='maestro'){const d=Math.round(Math.hypot(V.M.x-V.x,V.M.z-V.z));return(V.M.state==='chase'?'perseguindo':'rondando')+' · a '+d+' m'}
+    return V.G.filter(q=>q.on).length+' de '+V.G.length+' no salão'},
+  resume(){[MAESTRO,...GUEST].forEach(m=>{adopt(sc,m);m.group.scale.setScalar(1)});V.hidden=null;farMaestro();noGuests();if(S.t>S.cfg.dur-30)S.t=S.cfg.dur-60},
+  info:()=>'Luzes '+V.lights+'/3 · chave '+(V.hasKey?'sim':'não')+' · porta '+(V.doorOpen?'aberta':'fechada'),
+  tools:[['lamps','Acender as 3 luzes'],['key','Pegar a chave'],['exit','Ir até a saída'],['bat','Bateria cheia']],
+  tool(id){
+    if(id==='bat'){V.bat=1;return'Bateria cheia.'}
+    NL.forEach(n=>{if(!n.lit)lightLamp(n)});
+    if(id==='lamps')return'As 3 luzes estão acesas. A chave apareceu.';
+    V.hasKey=V.keyOn=true;keyG.visible=false;
+    if(id==='key')return'Você está com a chave.';
+    if(!V.doorOpen)openDoor();
+    for(let c=4;c<9;c++)if(!blocked(20*CS,wx(c))){V.x=20*CS;V.z=wx(c);break}
+    V.yaw=V.pitch=0;V.hidden=null;farMaestro();noGuests();return'Porta aberta. É só andar para a frente.'}
+};
+
 /* ---------- HUD ---------- */
 function buildHud(){
   if(hud)return;
   const st=document.createElement('style');st.id='bscss';
-  st.textContent='.bshud .top{position:absolute;left:0;right:0;top:0}.bshud .map{position:absolute;right:max(14px,var(--sr,0px));top:100px;width:120px;height:84px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(8,4,20,.6);pointer-events:none;image-rendering:pixelated}'
+  st.textContent='.bshud .top{position:absolute;left:0;right:0;top:0;pointer-events:none}.bshud .map{position:absolute;right:max(14px,var(--sr,0px));top:100px;width:120px;height:84px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(8,4,20,.6);pointer-events:none;image-rendering:pixelated}'
   +'.bshud .msg{position:absolute;left:0;right:0;bottom:31%;text-align:center;font-size:.95rem;text-shadow:0 1px 5px #000;pointer-events:none;padding:0 16px}.bshud .msg.bad{color:#ff8a7a;font-weight:700;font-size:1.05rem}'
   +'.bshud .cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}'
   +'.bshud .eyeb{position:absolute;left:50%;top:44%;transform:translateX(-50%);width:110px;height:8px;border-radius:6px;background:rgba(0,0,0,.6);overflow:hidden;pointer-events:none}.bshud .eyeb[hidden]{display:none}.bshud .eyeb i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff2a1a)}'
@@ -5195,7 +5237,7 @@ function drawMap(){
   c.fillStyle=c.strokeStyle='#ff4a6a';c.fillRect(V.x/CS*3-1.5,V.z/CS*3-1.5,3,3);c.beginPath();c.moveTo(V.x/CS*3,V.z/CS*3);c.lineTo(V.x/CS*3-Math.sin(V.yaw)*6,V.z/CS*3-Math.cos(V.yaw)*6);c.stroke();
 }
 regSet('basement',{
-  scene:sc,
+  scene:sc,adm:admDream,
   enter(n,cfg){
     buildHud();reset();camera.rotation.order='YXZ';
     ALL_MODELS.forEach(m=>{m.group.visible=false});
@@ -5218,7 +5260,10 @@ regSet('basement',{
     const pcx=cellOf(V.x),pcy=cellOf(V.z);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=pcx+i,y=pcy+j;if(x>=0&&y>=0&&x<GW&&y<GH&&i*i+j*j<=10)seen[y*GW+x]=1}
     if(V.keyOn&&!V.hasKey&&near(keyG.position.x,keyG.position.z,1.3)){V.hasKey=true;keyG.visible=false;SFX.bell();say('Você pegou a chave! Vá até a porta SAÍDA, atrás do palco.',4200)}
     if(V.doorOpen&&V.z<3*CS){win();return}
-    if(!ADM.fzEn){updMaestro(dt);if(S.mode!=='play')return;updGuests(dt);if(S.mode!=='play')return}
+    if(!ADM.fzEn){
+      if(V.en.maestro){updMaestro(dt);if(S.mode!=='play')return}
+      if(V.en.guests){updGuests(dt);if(S.mode!=='play')return}
+    }
     const M_=V.M,chase=M_.state==='chase';
     if(chase){V.hb-=dt;if(V.hb<=0){const d=Math.hypot(M_.x-V.x,M_.z-V.z);V.hb=clamp(d/16,.26,.9);SFX.beat();if(d<8)SFX.step(0)}}
     V.glT-=dt;if(V.glT<=0){V.glT=rand(20,35);V.roll=rand(-.22,.22);SFX.glitch();flashScreen('rgba(170,90,255,.2)',100)}
@@ -5230,7 +5275,7 @@ regSet('basement',{
     NL.forEach((n,i)=>{n.star.rotation.y=time*(n.lit?.5:1.3)+i;n.star.position.y=1.45+Math.sin(time*2+i)*.05});
     keyG.rotation.y+=dt*1.6;keyG.position.y=1.35+Math.sin(time*2)*.1;
     exitDoor.position.y=lerp(exitDoor.position.y,V.doorOpen?WH:0,1-Math.exp(-3*dt));
-    MAESTRO.group.visible=true;MAESTRO.group.position.set(M_.x,0,M_.z);MAESTRO.group.rotation.y=Math.atan2(M_.dx,M_.dz);
+    MAESTRO.group.visible=sight.visible=!!V.en.maestro;headL.visible=!!V.en.maestro;MAESTRO.group.position.set(M_.x,0,M_.z);MAESTRO.group.rotation.y=Math.atan2(M_.dx,M_.dz);
     MAESTRO.update(time,dt,{walk:M_.wait>0?0:1,phase:M_.ph,chase:chase?1:0,look:chase?0:Math.sin(time*1.3)*.25});
     sight.position.set(M_.x,.07,M_.z);sight.rotation.z=Math.atan2(M_.dx,M_.dz);coneM.color.setHex&&coneM.color.setHex(chase?0xff2a2a:M_.see>.3?0xff9a2a:0xffd86a);coneM.opacity=chase?.3:.17;
     headL.position.set(M_.x+M_.dx*.4,2.4,M_.z+M_.dz*.4);headL.color.setHex&&headL.color.setHex(chase?0xff3020:0xffd060);
@@ -5240,7 +5285,7 @@ regSet('basement',{
     $('bsL').textContent=V.lights+'/3';$('bsBox').textContent=V.hasKey?'sim':'não';$('bsBat').style.width=(V.bat*100).toFixed(0)+'%';
     const a=target(),ab=$('bsAct'),lab=a?a.t:'Agir (E)';if(ab.textContent!==lab)ab.textContent=lab;
     $('bsSlits').hidden=!V.hidden;
-    $('bsEye').hidden=!(M_.state==='patrol'&&M_.see>.05);$('bsEye').firstChild.style.width=(M_.see*100).toFixed(0)+'%';
+    $('bsEye').hidden=!(V.en.maestro&&M_.state==='patrol'&&M_.see>.05);$('bsEye').firstChild.style.width=(M_.see*100).toFixed(0)+'%';
     const bad=chase?(V.hidden?'Não faça barulho…':'O MAESTRO TE VIU! Corra ou esconda-se!'):nearG>.5?'Tem alguém chegando atrás de você.':'';
     const m=$('bsMsg');m.classList.toggle('bad',!!bad);m.textContent=bad||(V.msgT>0?V.msg:'');
   },
@@ -5259,7 +5304,7 @@ regSet('basement',{
     return false;
   }
 });
-if(window.__mod)Object.assign(window.__mod,{BASE:V,DREAM:{interact,NL,LOCK,keyG,observed,GUEST,MAESTRO},baseScene:sc,baseGrid:G,baseCS:CS,DOORC});
+if(window.__mod)Object.assign(window.__mod,{BASE:V,DREAM:{interact,blocked,NL,LOCK,keyG,observed,GUEST,MAESTRO},baseScene:sc,baseGrid:G,baseCS:CS,DOORC});
 })();
 
 /* ===== Noite 6: A ÚLTIMA FESTA (cenário 'final') =====
@@ -5390,6 +5435,7 @@ const DONO=(function(){
   m.update(0,0,{});return m;
 })();
 ALL_MODELS.push(DONO);DONO.group.visible=false;scene.add(DONO.group);
+DEATH_TXT.dono='O Dono pegou você.';
 JUMP_DEF.dono={m:()=>DONO,sfx:'scareB',dur:2,rise:.3,d0:3.4,d1:.9,hy:-.12,fy:-2.3,col:0xff3a2a,zoom:9,pose:()=>({scare:1})};
 /* máscaras da vitrine */
 function mask(kind){
@@ -5428,7 +5474,7 @@ const hour=()=>Math.min(5,Math.floor(S.t/60));
 const HINT={door:'Ele entrou pela porta. Segure a porta do lado das batidas até ele desistir.',hands:'As mãos chegaram. Toque duas vezes em cada uma antes que alcancem a mesa.',
   maskS:'A máscara sorria: feche os olhos e não acenda a lanterna.',maskA:'A máscara estava zangada: aponte a lanterna para ela.',candles:'No apagão, toque nas cinco velas antes que os olhos cheguem.'};
 function reset(){
-  Object.assign(V,{placed:0,given:0,next:6,last:'',eyes:false,lampOn:false,lampHold:0,msg:'',cp:false,yaw:0,yawT:0,ending:false});
+  Object.assign(V,{placed:0,given:0,next:6,last:'',eyes:false,lampOn:false,lampHold:0,msg:'',cp:false,yaw:0,yawT:0,ending:false,en:{doorL:1,doorR:1,hands:1,smile:1,angry:1,candles:1}});
   P=null;endT=0;
   ['L','R'].forEach(k=>{const d=doors[k];d.held=false;d.k=0;d.g.position.y=3.9});
   CANDLES.forEach(c=>{c.lit=true});HANDS.forEach(h=>{h.g.visible=false});MASK.smile.visible=MASK.angry.visible=false;eyesA.forEach(e=>{e.visible=false});
@@ -5463,9 +5509,16 @@ function light(i){
   const c=CANDLES[i];if(!P||P.type!=='candles'||c.lit)return;c.lit=true;SFX.click();tone(500+i*110,.3,{type:'triangle',v:.16});
   if(CANDLES.every(q=>q.lit))done('A luz voltou.');
 }
+const typeOn=t=>t==='door'?V.en.doorL||V.en.doorR:t==='mask'?V.en.smile||V.en.angry:V.en[t];
+function spawn(t){
+  let side;if(t==='door'&&!(V.en.doorL&&V.en.doorR))side=V.en.doorL?'L':'R';
+  start(t,side);
+  if(t==='mask'&&!(V.en.smile&&V.en.angry))P.face=V.en.smile?'smile':'angry';
+}
 function updThreat(dt){
-  if(!P){if(S.t<S.cfg.dur-7&&!ADM.fzEn){V.next-=dt;if(V.next<=0){const h=hour();const pool=(h<1?['door','hands']:h<2?['door','hands','mask']:['door','hands','mask','candles']).filter(x=>x!==V.last);start(pool[Math.floor(Math.random()*pool.length)])}}return}
-  P.t+=ADM.fzEn?0:dt;const sx=P.side==='L'?-1:1,d=doors[P.side];
+  if(ADM.fzEn)return;
+  if(!P){if(S.t<S.cfg.dur-7){V.next-=dt;if(V.next<=0){const h=hour();const all=(h<1?['door','hands']:h<2?['door','hands','mask']:['door','hands','mask','candles']).filter(typeOn);const pool=all.filter(x=>x!==V.last);const from=pool.length?pool:all;if(from.length)spawn(from[Math.floor(Math.random()*from.length)]);else V.next=3}}return}
+  P.t+=dt;const sx=P.side==='L'?-1:1,d=doors[P.side];
   if(P.type==='door'){
     if(P.state==='walk'){if(Math.floor(P.t*2.4)!==P.step){P.step=Math.floor(P.t*2.4);SFX.step(sx*.9)}if(P.t>=P.walkT){P.state='at';P.t=0;SFX.knock()}}
     else if(P.state==='at'){
@@ -5565,9 +5618,31 @@ function syncHud(){
   HC.forEach((b,i)=>{if(P&&P.type==='candles'&&!CANDLES[i].lit)KIT.pin(b,CANDLES[i].p);else b.hidden=true});
 }
 
+/* ---------- painel de ADM ---------- */
+const isAtk=id=>!!P&&(id==='doorL'||id==='doorR'?P.type==='door'&&P.side===id.slice(-1):id==='smile'||id==='angry'?P.type==='mask'&&P.face===id:P.type===id);
+const admParty={
+  title:'Noite 6 · A última festa',
+  list:[['doorL','Porta esquerda','#ff3a2a'],['doorR','Porta direita','#ff3a2a'],['hands','Mãos','#c8a070'],['smile','Máscara sorrindo','#ffd23f'],['angry','Máscara zangada','#ff5a4a'],['candles','Apagão das velas','#4be8ff']],
+  isOn:id=>!!V.en[id],
+  reset:id=>{if(isAtk(id)){if(P.type==='candles')CANDLES.forEach(c=>{c.lit=true});done()}},
+  setOn(id,on){V.en[id]=on?1:0;if(!on)this.reset(id)},
+  call(id){V.en[id]=1;CANDLES.forEach(c=>{c.lit=true});P=null;V.lampOn=false;
+    if(id==='doorL'||id==='doorR')start('door',id.slice(-1));
+    else if(id==='smile'||id==='angry'){start('mask');P.face=id}
+    else start(id)},
+  status:id=>isAtk(id)?'atacando':'esperando',
+  resume(){adopt(sc,DONO);P=null;V.next=5;V.eyes=V.lampOn=false;doors.L.held=doors.R.held=false;CANDLES.forEach(c=>{c.lit=true});HANDS.forEach(h=>{h.g.visible=false})},
+  info:()=>'Bolo '+V.placed+'/5 · fatias na mão '+(V.given-V.placed),
+  tools:[['slice','Dar uma fatia'],['cake','Completar o bolo'],['five','Ir para as 5 AM']],
+  tool(id){
+    if(id==='slice'){if(V.given>=5)return'As 5 fatias já saíram.';V.given++;return'Uma fatia na mão.'}
+    if(id==='cake'){V.given=V.placed=5;return'Bolo completo. Falta chegar às 6 AM.'}
+    S.t=S.cfg.checkpointAt;return'5 AM.'}
+};
+
 /* ---------- ciclo do cenário ---------- */
 regSet('final',{
-  scene:sc,
+  scene:sc,adm:admParty,
   enter(n,cfg){
     buildHud();reset();camera.rotation.order='YXZ';
     ALL_MODELS.forEach(m=>{m.group.visible=false});adopt(sc,DONO);
@@ -5961,6 +6036,12 @@ function start(n){
   draw();
 }
 function play(n,cb){build();cbEnd=cb;root.hidden=false;start(n)}
+/* fecha sem seguir o fluxo da noite (painel de ADM) */
+function close(){
+  if(!root||root.hidden)return;
+  clearInterval(tm);tm=null;M=null;keys={};cbEnd=null;root.hidden=true;
+  const c=$('miCard');c.hidden=true;c.style.background=c.style.alignContent=c.style.paddingTop='';$('miP').style.whiteSpace='';$('miSkip').hidden=false;
+}
 
 /* ---------- finais ---------- */
 const END={
@@ -5990,7 +6071,7 @@ function ending(kind,cb){
   cbEnd=()=>{clearInterval(tm);tm=null;card.style.background='';card.style.alignContent='';card.style.paddingTop='';$('miSkip').hidden=false;$('miP').style.whiteSpace='';root.hidden=true;card.hidden=true;if(cb)cb()};
   M={ending:1};
 }
-Object.assign(MINI,{play,ending,skip(){finish()},LV});
+Object.assign(MINI,{play,ending,close,skip(){finish()},LV});
 if(window.__mod)Object.assign(window.__mod,{MI:{tick,press,get M(){return M},setManual(v){manual=v},size:()=>({W,H,TOP}),GAMES,LV,snap}});
 })();
 
@@ -6245,7 +6326,7 @@ const V={};
 const WIRE=[['vermelho','#ff4a3a'],['amarelo','#ffd23f'],['azul','#3aa0ff'],['verde','#4ade6a']];
 let hud=null,H=null;
 function reset(){
-  Object.assign(V,{turn:0,turnTo:0,up:0,upTo:0,fix:false,sel:-1,done:[0,0,0,0],order:[0,1,2,3],repairs:0,holding:false,next:7,last:'',
+  Object.assign(V,{turn:0,turnTo:0,up:0,upTo:0,fix:false,sel:-1,done:[0,0,0,0],order:[0,1,2,3],repairs:0,holding:false,next:7,last:'',en:{agulha:1,xereta:1,mola:1},
     A:{state:'away',k:0,cut:[0,0,0],t:0,fy:0,jerk:0},X:{state:'away',t:0,dur:0,listen:0,k:0},M:{w:.1,state:'box',t:0,crank:0,note:0},flash:0,banner:''});
 }
 const portrait=()=>camera.aspect<1;
@@ -6302,9 +6383,10 @@ function cut(i){
 
 /* ================= ameaças ================= */
 function updThreats(dt){
-  const A=V.A,X=V.X,Mo=V.M,r=ramp()*(ADM.fzEn?0:1),idle=A.state==='away'&&X.state==='away'&&Mo.state==='box';
-  if(idle){V.next-=dt*r;if(V.next<=0){const k=V.last==='A'?'X':V.last==='X'?'A':(Math.random()<.5?'A':'X');V.last=k;V.next=rand(5.5,9.5);
-    if(k==='A'){Object.assign(A,{state:'down',k:0,cut:[0,0,0],t:0});SFX.creak(0);SFX.scratch()}
+  if(ADM.fzEn)return;
+  const A=V.A,X=V.X,Mo=V.M,r=ramp(),idle=A.state==='away'&&X.state==='away'&&Mo.state==='box';
+  if(idle){V.next-=dt*r;if(V.next<=0){let k=V.last==='A'?'X':V.last==='X'?'A':(Math.random()<.5?'A':'X');const on=q=>V.en[q==='A'?'agulha':'xereta'];if(!on(k))k=k==='A'?'X':'A';V.next=rand(5.5,9.5);
+    if(!on(k)){}else if(V.last=k,k==='A'){Object.assign(A,{state:'down',k:0,cut:[0,0,0],t:0});SFX.creak(0);SFX.scratch()}
     else{Object.assign(X,{state:'rise',t:0,k:0,dur:rand(3,4.2)});SFX.clank(-.8)}}}
   /* Agulha */
   A.jerk=Math.max(0,A.jerk-dt*3);
@@ -6320,7 +6402,7 @@ function updThreats(dt){
   const holding=V.holding&&V.turn>.8;
   if(Mo.state==='box'){
     if(holding){Mo.w=Math.max(0,Mo.w-dt/3.2);Mo.crank-=dt*7}
-    else{Mo.w+=dt*r/44;Mo.crank+=dt*(1.5+Mo.w*5)}
+    else{if(V.en.mola)Mo.w+=dt*r/44;Mo.crank+=dt*(1.5+Mo.w*5)}
     if(Mo.w>=1){Mo.w=1;if(A.state==='away'&&X.state==='away'){Mo.state='pop';Mo.t=0;SFX.stretch()}else Mo.w=.97}
     Mo.note-=dt;
     if(Mo.note<=0&&X.state!=='listen'){const mel=[784,988,1175,988,1319,1175,988,880];Mo.i=((Mo.i||0)+1)%mel.length;tone(holding?mel[7-Mo.i]*.5:mel[Mo.i]*(1+Mo.w*.12),.25,{type:'triangle',v:.03+Mo.w*.12,pan:V.turn>.5?0:.4});Mo.note=holding?.5:.62-Mo.w*.45}
@@ -6386,9 +6468,32 @@ function syncHud(){
   H.forEach((b,i)=>{if(A.state==='down'&&!A.cut[i]&&V.up>.6)KIT.pin(b,TP[i]);else b.hidden=true});
 }
 
+/* ---------- painel de ADM ---------- */
+const clr={agulha:()=>Object.assign(V.A,{state:'away',k:0,cut:[0,0,0],t:0,s:0,jerk:0}),xereta:()=>Object.assign(V.X,{state:'away',t:0,k:0,listen:0,s:0}),mola:()=>Object.assign(V.M,{state:'box',w:.1,t:0})};
+const calmAll=()=>{for(const k in clr)clr[k]();V.next=7};
+const admSvc={
+  title:'Noite 3 · A Oficina',
+  list:[['agulha','Agulha','#ff5a6a'],['xereta','Xereta','#ffa070'],['mola','Mola','#ffe23a']],
+  isOn:id=>!!V.en[id],
+  reset:id=>{clr[id]()},
+  setOn(id,on){V.en[id]=on?1:0;clr[id]()},
+  call(id){V.en[id]=1;calmAll();
+    if(id==='agulha'){V.A.state='down';SFX.creak(0);SFX.scratch()}
+    else if(id==='xereta'){Object.assign(V.X,{state:'rise',dur:rand(3,4.2)});SFX.clank(-.8)}
+    else V.M.w=.85},
+  status(id){
+    if(id==='agulha')return V.A.state==='down'?'descendo '+Math.round(V.A.k*100)+'%':V.A.state==='fall'?'caindo':'no teto';
+    if(id==='xereta')return({away:'no buraco',rise:'subindo',listen:'escutando',heard:'te ouviu',sink:'descendo'})[V.X.state]||V.X.state;
+    return V.M.state==='pop'?'estourou':'corda em '+Math.round(V.M.w*100)+'%'},
+  resume(){[AGULHA,XERETA,MOLA].forEach(m=>adopt(sc,m));calmAll();V.holding=V.fix=false;V.turn=V.turnTo=V.up=V.upTo=0},
+  info:()=>'Consertos '+V.repairs+' · caixinha '+Math.round(V.M.w*100)+'%',
+  tools:[['fix','Consertar 1 peça'],['calm','Acalmar a oficina']],
+  tool(id){if(id==='fix'){V.repairs++;S.t+=18;V.sel=-1;SFX.bell();newBoard();return'Uma peça consertada: o relógio andou.'}calmAll();return'Oficina calma.'}
+};
+
 /* ---------- ciclo do cenário ---------- */
 regSet('service',{
-  scene:sc,
+  scene:sc,adm:admSvc,
   enter(n,cfg){
     buildHud();reset();newBoard();
     camera.rotation.order='YXZ';
@@ -6860,9 +6965,11 @@ requestAnimationFrame(now=>{last=now;frame(now)});
 const ADM_N={j:'Jorjão',t:'Teia',q:'Queijinho',e:'Elástico',r:'Retalho',l:'Lume',b:'Bolinhão'};
 const ADM_C={j:'#ffd23f',t:'#43e0d0',q:'#ff9a4a',e:'#ffe06a',r:'#4be8ff',l:'#ffd94a',b:'#ff7a1a'};
 const ADM_KEYS=['j','t','q','e','r','l','b'];
-const ADM_JK={j:'jorjao',q:'queijo',e:'elastico',r:'retalho',l:'lume',b:'bolinhao'};
+const ADM_JUMPS=[['jorjao','Jorjão','#ffd23f'],['queijo','Queijinho','#ff9a4a'],['agulha','Agulha','#ff5a6a'],['xereta','Xereta','#ffa070'],['mola','Mola','#ffe23a'],['maestro','Maestro','#b06aff'],['convidado','Convidado','#c8d8ff'],['bolinhao','Bolinhão','#ff7a1a'],['dono','O Dono','#ff3a2a'],['elastico','Elástico','#ffe06a'],['retalho','Retalho','#4be8ff'],['lume','Lume','#ffd94a']];
+const admName=who=>(ADM_JUMPS.find(x=>x[0]===who)||[who,who])[1];
 const ADM_WHO={jorjao:'j',queijo:'q',elastico:'e',retalho:'r',lume:'l',bolinhao:'b'};
-const ADM_FULL=Object.assign({},NIGHTS[2],NIGHTS[3]);
+/* parâmetros que completam a noite quando o ADM chama um inimigo que ela não tem */
+const ADM_FULL=Object.assign({},NIGHTS[NIGHT_BOSS],{eFirst:[14,22],eGap:[16,26],eRate:.2,rFirst:[18,26],rGap:[16,26],rWatch:[1,2.2,3.4],rWindow:9,rLurk:14,lFirst:[26,38],lGap:[26,40],lStage:2.7,lTaps:5});
 const ADM_ST={away:'longe',peek:'espiando',stun:'atordoado',leave:'saindo',attack:'atacando',tamper:'mexendo na câmera',zapped:'chocada',lurk:'à espreita',office:'na sala',dark:'no escuro',off:'fora de campo',intro:'entrando',charge:'investindo',grab:'agarrando a porta',roar:'rugindo',stagger:'cambaleando',retreat:'recuando',dead:'derrubado',idle:'parada',holding:'segurando',slam:'trancada',locked:'trancada'};
 const admSt=s=>ADM_ST[s]||s;
 
@@ -6875,6 +6982,9 @@ function admCfg(){
 }
 function admSay(m){ADMUI.say(m)}
 function admPlay(){if(S.mode==='play')return true;admSay('Comece uma noite primeiro (aba Noites).');return false}
+/* controles da noite atual (3, 4 e 6 têm os seus); null = sala de segurança */
+function admSA(){const st=SETS[S.set];return(st&&st.adm)||null}
+function admOffice(){if(!admPlay())return false;if(admSA()){admSay('Isso é só da sala de segurança (noites 1, 2 e 5).');return false}return true}
 function admResetDoor(){Object.assign(S.door,{state:'idle',grip:0,angle:0,lockT:0,by:null});doorPivot.rotation.y=0;closeLock()}
 
 /* devolve um animatrônico ao estado "longe". soft = depois de um susto no modo imortal (o chefão mantém a vida) */
@@ -6913,6 +7023,8 @@ function admSummon(k){
   if(!admPlay()||S.jump)return;
   const c=admCfg();
   if(!c.en[k])admEnable(k,true);
+  /* sem a pausa entre ataques; se outro estiver atacando, este espera a vez */
+  ATK.cool=0;const wait=ATK.busyKeys().length>0;
   if(k==='j'){if(S.door.state==='idle')Object.assign(S.J,{node:4,from:4,k:1,timer:.4})}
   else if(k==='t'){if(S.T.state==='away')S.T.timer=0}
   else if(k==='q'){if(S.Q.state==='away')S.Q.timer=0}
@@ -6920,14 +7032,16 @@ function admSummon(k){
   else if(k==='r'){if(S.R.state==='away')S.R.timer=0}
   else if(k==='l'){if(S.L.state==='away'&&!S.dark)startLume()}
   else if(k==='b'){if(S.B.state==='off'||S.B.state==='dead')bossStart()}
-  admSay(ADM_N[k]+' chamado.');
+  admSay(ADM_N[k]+(wait?' chamado: aparece quando o ataque atual acabar.':' chamado.'));
 }
 /* começa uma noite qualquer, mesmo bloqueada. sand = sem inimigos e relógio parado */
+function admClean(){if(MINI.close)MINI.close();if(LORE.closeAll)LORE.closeAll()}
 function admStart(n,sand){
-  selNight=n;startNight(n);
-  const c=admCfg();
+  admClean();selNight=n;startNight(n);
+  const c=admCfg(),a=admSA();
   if(sand){
-    ADM_KEYS.forEach(k=>{c.en[k]=0;admResetEnemy(k)});
+    if(a)a.list.forEach(e=>a.setOn(e[0],false));
+    else ADM_KEYS.forEach(k=>{c.en[k]=0;admResetEnemy(k)});
     ADM.fzTime=true;
     toast('Modo teste: sem inimigos e relógio parado. Chame os inimigos pelo painel ADM.',false,4200);
   }else ADM.fzTime=false;
@@ -6935,7 +7049,7 @@ function admStart(n,sand){
 }
 /* susto completo; fora de uma noite abre uma sala vazia para mostrar */
 function admJump(k){
-  const who=ADM_JK[k];if(!who||S.mode==='jump')return;
+  const who=k;if(!JUMP_DEF[who]||S.mode==='jump')return;
   if(S.mode!=='play')admStart(Math.max(0,Math.min(NIGHTS.length-1,selNight)),true);
   ADMUI.close();
   jumpscare(who,!ADM.real);
@@ -6945,14 +7059,20 @@ function admEndPreview(){
   const j=S.jump;if(!j)return;
   S.jump=null;S.mode='play';
   jumpLight.intensity=0;S.shake=0;cineReset();ambient(true);
-  const k=ADM_WHO[j.who];
-  admResetEnemy(k,true);
-  placeTeia(S.T.state==='tamper'||S.T.state==='zapped'?S.T.cam:-1);
+  const a=admSA();
+  if(a){JUMP_DEF[j.who].m().group.visible=false;a.resume()}
+  else{
+    const k=ADM_WHO[j.who];
+    if(k)admResetEnemy(k,true);
+    else JUMP_DEF[j.who].m().group.visible=false;/* personagem de outra noite mostrado na sala */
+    placeTeia(S.T.state==='tamper'||S.T.state==='zapped'?S.T.cam:-1);
+  }
   for(const x in cache)delete cache[x];
-  if(ADM.god)toast('Imortal: '+ADM_N[k]+' te pegaria. O jogo continua.',true,3200);
+  if(ADM.god)toast('Imortal: '+admName(j.who)+' te pegaria. O jogo continua.',true,3200);
 }
 function admBoss(a){
   if(!admPlay())return;
+  if(admSA()){admSay('O chefão só aparece na sala de segurança (noites 1, 2 e 5).');return}
   const B=S.B,c=admCfg();
   if(a==='start'){c.en.b=1;admResetEnemy('b');bossStart();admSay('Chefão em campo.');return}
   if(a==='stop'){c.en.b=0;admResetEnemy('b');admSay('Chefão fora de campo.');return}
@@ -7068,23 +7188,24 @@ const ADMUI=(()=>{
 
   const ab=(a,v,l,c)=>'<button type="button" class="ab'+(c?' '+c:'')+'" data-a="'+a+'"'+(v===undefined?'':' data-v="'+v+'"')+'>'+l+'</button>';
   const sec=(t,b)=>'<div class="adm-s"><h4>'+t+'</h4>'+b+'</div>';
-  const NN=['Jorjão','+ Teia','Rato e cia.','Chefão'];
+  const NN=['Sala','Sala II','Oficina','Sonho','Chefão','Festa'];
   const TABS=[
     ['noites','Noites',
-      sec('Começar noite','<div class="g4">'+NN.map((n,i)=>ab('start',i,'N'+(i+1)+'<small>'+n+'</small>')).join('')+'</div><div class="g1">'+ab('tog','sand','Sem inimigos (sandbox)')+'</div><p class="hint">Vale mesmo com a noite bloqueada. No sandbox o relógio fica parado e você chama os inimigos na aba Inimigos.</p>')
-      +sec('Relógio','<div class="rd" data-rd="clock"></div><div class="g3">'+['12 AM','1 AM','2 AM','3 AM','4 AM','5 AM'].map((h,i)=>ab('time',i,h)).join('')+'</div><div class="g2">'+ab('time','end','Pular para 5:56')+ab('win','','Vencer a noite','go')+'</div><div class="g5">'+[.5,1,2,4,8].map(s=>ab('speed',s,'×'+s)).join('')+'</div>')
-      +sec('Progresso e lore','<div class="g2">'+ab('unlock','','Liberar noites')+ab('resetProg','','Resetar progresso','warn')+ab('loreAll','','Liberar arquivos')+ab('loreClear','','Apagar arquivos','warn')+'</div><div class="g4">'+ab('lore',0,'Mini 1')+ab('lore',1,'Mini 2')+ab('lore',2,'Mini 3')+ab('lore',-1,'Arquivos')+'</div><p class="hint">Os minigames de lore abrem pelo menu: uma noite em andamento é encerrada.</p>')
+      sec('Começar noite','<div class="g3">'+NN.map((n,i)=>ab('start',i,'N'+(i+1)+'<small>'+n+'</small>')).join('')+'</div><div class="g1">'+ab('tog','sand','Sem inimigos (sandbox)')+'</div><p class="hint">Vale mesmo com a noite bloqueada. No sandbox o relógio fica parado e você chama os inimigos na aba Inimigos.</p>')
+      +sec('Relógio','<div class="rd" data-rd="clock"></div><div class="g3">'+['12 AM','1 AM','2 AM','3 AM','4 AM','5 AM'].map((h,i)=>ab('time',i,h)).join('')+'</div><div class="g2">'+ab('time','end','Pular para 5:56')+ab('win','','Vencer a noite','go')+'</div><div class="g5">'+[.5,1,2,4,8].map(s=>ab('speed',s,'×'+s)).join('')+'</div><p class="hint">Na noite 4, chegar às 6 AM sem fugir é derrota.</p>')
+      +sec('Progresso','<div class="g2">'+ab('unlock','','Liberar tudo')+ab('resetProg','','Resetar progresso','warn')+ab('noCakes','','Zerar bolos','warn')+ab('noCp','','Apagar save das 5 AM','warn')+'</div><p class="hint">Liberar tudo abre as 6 noites e dá os 5 bolos.</p>')
+      +sec('Minigames dos bolos','<div class="g3">'+['Ritmo','Memória','Martelo','Corrida','Fogo'].map((n,i)=>ab('mini',i,n)).join('')+'</div>')
+      +sec('Finais','<div class="g3">'+ab('fim','normal','Normal')+ab('fim','unlock','Libera noite 6')+ab('fim','true','Verdadeiro')+'</div>')
+      +sec('Lore','<div class="g4">'+ab('lore',0,'Lore 1')+ab('lore',1,'Lore 2')+ab('lore',2,'Lore 3')+ab('lore',-1,'Arquivos')+'</div><div class="g2">'+ab('loreAll','','Liberar arquivos')+ab('loreClear','','Apagar arquivos','warn')+'</div><p class="hint">Minigames e finais abrem pelo menu: uma noite em andamento é encerrada.</p>')
       +sec('Sair','<div class="g1">'+ab('menu','','Voltar ao menu')+'</div>')],
-    ['inimigos','Inimigos',
-      ADM_KEYS.map(k=>'<div class="en"><div class="nm"><b style="color:'+ADM_C[k]+'">'+ADM_N[k]+'</b><span data-st="'+k+'"></span></div><div class="eb">'+ab('on',k,'Ligado')+ab('call',k,'Chamar','go')+ab('rst',k,'Resetar')+'</div></div>').join('')
-      +'<div class="adm-s" style="margin-top:12px"><h4>Todos</h4><div class="g3">'+ab('allOn','','Ligar todos')+ab('allOff','','Desligar todos')+ab('allRst','','Resetar todos')+'</div><p class="hint">Chamar liga o inimigo se ele estiver desligado e faz ele aparecer agora.</p></div>'],
+    ['inimigos','Inimigos','<div id="admEn"></div>'],
     ['chefao','Chefão',
       sec('Estado','<div class="rd" data-rd="boss"></div>')
       +sec('Em campo','<div class="g2">'+ab('boss','start','Iniciar chefão','go')+ab('boss','stop','Tirar de campo')+'</div>')
       +sec('Vida e fases','<div class="g4">'+ab('boss','hit10','−10')+ab('boss','hit25','−25')+ab('boss','full','Cheia')+ab('boss','kill','Matar','warn')+'</div><div class="g3">'+ab('boss','p1','Fase 1')+ab('boss','p2','Fase 2')+ab('boss','p3','Fase 3')+'</div>')
       +sec('Ataques','<div class="g2">'+ab('boss','roar','Rugido')+ab('boss','charge','Investida')+ab('boss','dark','Apagão')+ab('boss','lurk','Voltar a rondar')+'</div><p class="hint">Rugido: lanterna na boca ou esconder. Investida: trinco da porta. Apagão: disjuntor e lanterna nos olhos.</p>')],
     ['sustos','Sustos',
-      sec('Jumpscares','<div class="jl">'+Object.keys(ADM_JK).map(k=>'<button type="button" class="ab" style="--c:'+ADM_C[k]+'" data-a="jump" data-v="'+k+'"><i></i>'+ADM_N[k]+'</button>').join('')+'</div><p class="hint">Toca o susto inteiro e o jogo continua. Fora de uma noite, abre uma sala vazia só para mostrar. A Teia não tem susto: ela quebra câmeras.</p>')
+      sec('Jumpscares','<div class="jl">'+ADM_JUMPS.map(x=>'<button type="button" class="ab" style="--c:'+x[2]+'" data-a="jump" data-v="'+x[0]+'"><i></i>'+x[1]+'</button>').join('')+'</div><p class="hint">Toca o susto inteiro e o jogo continua. Fora de uma noite, abre uma sala vazia só para mostrar. A Teia não tem susto: ela quebra câmeras.</p>')
       +sec('Opções','<div class="g1">'+ab('tog','real','O susto termina a noite (tela de derrota)')+'</div><p class="hint">Com Imortal ligado o jogo continua mesmo assim, a não ser que esta opção esteja ligada.</p>')],
     ['sala','Sala',
       sec('Equipamentos','<div class="g2">'+ab('fixFlash','','Consertar lanterna')+ab('flash','','Ligar/desligar lanterna')+ab('charge','','Recarregar choque')+ab('fixCams','','Consertar câmeras')+ab('breakCam','','Quebrar câmera atual')+ab('hideT','','Esconder/sair')+'</div>')
@@ -7108,6 +7229,17 @@ const ADMUI=(()=>{
   const snd=el.querySelector('#admSnd');
   Object.keys(SFX).filter(f=>typeof SFX[f]==='function').forEach(f=>{snd.insertAdjacentHTML('beforeend',ab('snd',f,f))});
 
+  let enFor=null;
+  function renderEn(){
+    const a=admSA(),key=a?S.set:'office';
+    if(key===enFor)return;enFor=key;
+    const list=a?a.list:ADM_KEYS.map(k=>[k,ADM_N[k],ADM_C[k]]);
+    el.querySelector('#admEn').innerHTML='<p class="hint" style="margin:0 0 4px">'+(a?a.title:'Sala de segurança (noites 1, 2 e 5). As noites 3, 4 e 6 mostram os personagens delas quando começam.')+'</p>'
+      +list.map(e=>'<div class="en"><div class="nm"><b style="color:'+e[2]+'">'+e[1]+'</b><span data-st="'+e[0]+'"></span></div><div class="eb">'+ab('on',e[0],'Ligado')+ab('call',e[0],'Chamar','go')+ab('rst',e[0],'Resetar')+'</div></div>').join('')
+      +'<div class="adm-s" style="margin-top:12px"><h4>Todos</h4><div class="g3">'+ab('allOn','','Ligar todos')+ab('allOff','','Desligar todos')+ab('allRst','','Resetar todos')+'</div><p class="hint">Chamar liga o inimigo se ele estiver desligado e faz ele aparecer agora. Feche o painel para ver.</p></div>'
+      +(a?sec('Atalhos da noite','<div class="g2">'+a.tools.map(t=>ab('tool',t[0],t[1])).join('')+'</div>'):'');
+  }
+  const enName=(a,v)=>(a.list.find(e=>e[0]===v)||[v,v])[1];
   function setTab(t){
     tab=t;
     el.querySelectorAll('.adm-t button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===t?'true':'false'));
@@ -7130,34 +7262,40 @@ const ADMUI=(()=>{
     time:v=>{admTime(v);if(S.mode==='play')say('Relógio: '+fmtClock()+'.')},
     win:()=>{if(admPlay())win()},
     speed:v=>{ADM.speed=+v;say('Velocidade ×'+v+'.')},
-    unlock:()=>{progress.unlocked=NIGHTS.length;writeSave(progress);refreshNights();say('Todas as noites liberadas.')},
-    resetProg:()=>{progress.unlocked=1;delete progress.boss;writeSave(progress);selNight=Math.min(selNight,progress.unlocked-1);refreshNights();say('Progresso resetado: só a noite 1.')},
+    unlock:()=>{progress.unlocked=NIGHT_BOSS+1;progress.beat5=1;progress.cakes=[1,1,1,1,1];writeSave(progress);refreshNights();say('6 noites liberadas, com os 5 bolos.')},
+    resetProg:()=>{progress.unlocked=1;delete progress.boss;delete progress.beat5;delete progress.trueEnd;progress.checkpoint=0;progress.cakes=[0,0,0,0,0];writeSave(progress);selNight=0;refreshNights();say('Progresso resetado: só a noite 1.')},
     loreAll:()=>{admLore(true);say('Todos os arquivos liberados.')},
     loreClear:()=>{admLore(false);say('Arquivos apagados.')},
     lore:v=>admLoreGame(+v),
-    menu:()=>{close();showTitle()},
-    on:v=>{const c=admCfg();admEnable(v,!c.en[v]);say(ADM_N[v]+(c.en[v]?' ligado.':' desligado.'))},
-    call:v=>admSummon(v),
-    rst:v=>{admResetEnemy(v);say(ADM_N[v]+' resetado.')},
-    allOn:()=>{ADM_KEYS.forEach(k=>admEnable(k,true));say('Todos ligados.')},
-    allOff:()=>{ADM_KEYS.forEach(k=>admEnable(k,false));say('Todos desligados.')},
-    allRst:()=>{ADM_KEYS.forEach(k=>admResetEnemy(k));say('Todos resetados.')},
+    mini:v=>{admClean();showTitle();close();MINI.play(+v,()=>{refreshNights()})},
+    fim:v=>{admClean();showTitle();close();MINI.ending(v,()=>{refreshNights()})},
+    noCakes:()=>{progress.cakes=[0,0,0,0,0];writeSave(progress);refreshNights();say('Bolos zerados.')},
+    noCp:()=>{progress.checkpoint=0;writeSave(progress);say('Save das 5 AM apagado.')},
+    tool:v=>{const a=admSA();if(a&&admPlay()&&!S.jump)say(a.tool(v))},
+    menu:()=>{close();admClean();showTitle()},
+    on:v=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.setOn(v,!a.isOn(v));say(enName(a,v)+(a.isOn(v)?': ligado.':': desligado.'));return}
+      const c=admCfg();admEnable(v,!c.en[v]);say(ADM_N[v]+(c.en[v]?' ligado.':' desligado.'))},
+    call:v=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.call(v);say(enName(a,v)+': chamado.');return}admSummon(v)},
+    rst:v=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.reset(v);say(enName(a,v)+': resetado.');return}admResetEnemy(v);say(ADM_N[v]+' resetado.')},
+    allOn:()=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.list.forEach(e=>a.setOn(e[0],true))}else ADM_KEYS.forEach(k=>admEnable(k,true));say('Todos ligados.')},
+    allOff:()=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.list.forEach(e=>a.setOn(e[0],false))}else ADM_KEYS.forEach(k=>admEnable(k,false));say('Todos desligados.')},
+    allRst:()=>{const a=admSA();if(a){if(!admPlay()||S.jump)return;a.list.forEach(e=>a.reset(e[0]))}else ADM_KEYS.forEach(k=>admResetEnemy(k));say('Todos resetados.')},
     boss:v=>admBoss(v),
     jump:v=>admJump(v),
     fixFlash:()=>{admFixFlash();say('Lanterna consertada.')},
-    flash:()=>{if(admPlay())toggleLight()},
+    flash:()=>{if(admOffice())toggleLight()},
     charge:()=>{S.shock.charge=1;say('Choque carregado.')},
     fixCams:()=>{S.cams.forEach(c=>{c.broken=false;c.rebooting=false;c.reboot=0});say('Câmeras consertadas.')},
-    breakCam:()=>{if(admPlay()){S.cams[S.camIdx].broken=true;say('Câmera '+(S.camIdx+1)+' quebrada.')}},
-    hideT:()=>{if(admPlay())toggleHide()},
+    breakCam:()=>{if(admOffice()){S.cams[S.camIdx].broken=true;say('Câmera '+(S.camIdx+1)+' quebrada.')}},
+    hideT:()=>{if(admOffice())toggleHide()},
     dark:()=>{
-      if(!admPlay())return;
+      if(!admOffice())return;
       if(S.dark){S.admDark=false;blackoutOff();say('Luz de volta.')}
       else{S.admDark=true;S.brkNeed=5;blackoutOn('Apagão de teste: aperte o disjuntor (B).');say('Apagão ligado.')}
     },
-    brk:()=>{if(admPlay()){if(S.dark)breakerTap();else say('Sem apagão: nada para consertar.')}},
-    flick:()=>{if(admPlay()){S.flick=1;SFX.glitch()}},
-    amb:()=>{if(admPlay()){ambientEvent();say('Evento de ambiente tocado.')}},
+    brk:()=>{if(admOffice()){if(S.dark)breakerTap();else say('Sem apagão: nada para consertar.')}},
+    flick:()=>{if(admOffice()){S.flick=1;SFX.glitch()}},
+    amb:()=>{if(admOffice()){ambientEvent();say('Evento de ambiente tocado.')}},
     snd:v=>{initAudio();try{SFX[v](0)}catch(e){say('Som '+v+' precisa de argumentos.')}}
   };
   el.addEventListener('click',e=>{
@@ -7175,10 +7313,13 @@ const ADMUI=(()=>{
     [.5,1,2,4,8].forEach(s=>setP('[data-a="speed"][data-v="'+s+'"]',ADM.speed===s));
     for(let i=0;i<NIGHTS.length;i++)setP('[data-a="start"][data-v="'+i+'"]',S.mode==='play'&&S.night===i);
     if(tab==='inimigos'){
-      ADM_KEYS.forEach(k=>{
-        const s=el.querySelector('[data-st="'+k+'"]');if(s)s.textContent=admStatus(k);
+      renderEn();
+      const a=admSA();
+      (a?a.list.map(e=>e[0]):ADM_KEYS).forEach(k=>{
+        const on=a?a.isOn(k):!!S.cfg.en[k];
+        const s=el.querySelector('[data-st="'+k+'"]');if(s)s.textContent=a?(on?a.status(k):'desligado'):admStatus(k);
         const b=el.querySelector('[data-a="on"][data-v="'+k+'"]');
-        if(b){const on=!!S.cfg.en[k];b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Ligado':'Desligado'}
+        if(b){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Ligado':'Desligado'}
       });
     }
     if(tab==='noites'){
@@ -7194,7 +7335,10 @@ const ADMUI=(()=>{
   let fpsN=0,fpsT=0,fps=0,uiT=0;
   function dbgText(){
     const J=S.J,Q=S.Q,T=S.T,E=S.E,R=S.R,L=S.L,B=S.B,en=S.cfg.en,f=(k,s)=>en[k]?s:'('+ADM_N[k]+' off)';
-    const ri=renderer.info&&renderer.info.render;
+    const ri=renderer.info&&renderer.info.render,a=admSA();
+    if(a)return['FPS '+fps+(ri?' · '+ri.calls+' chamadas · '+Math.round(ri.triangles/1000)+'k tri':''),
+      'Noite '+(S.night+1)+' · '+S.t.toFixed(0)+'/'+S.cfg.dur+'s · '+S.mode+(ADM.god?' · IMORTAL':'')+(ADM.fzTime?' · RELÓGIO PARADO':'')+(ADM.fzEn?' · INIMIGOS PARADOS':''),
+      a.info()].concat(a.list.map(e=>e[1]+': '+(a.isOn(e[0])?a.status(e[0]):'off')),['vel ×'+ADM.speed]).join('\n');
     return[
       'FPS '+fps+(ri?' · '+ri.calls+' chamadas · '+Math.round(ri.triangles/1000)+'k tri':''),
       'Noite '+(S.night+1)+' · '+S.t.toFixed(0)+'/'+S.cfg.dur+'s · '+S.mode+(ADM.god?' · IMORTAL':'')+(ADM.fzTime?' · RELÓGIO PARADO':'')+(ADM.fzEn?' · INIMIGOS PARADOS':''),
