@@ -127,6 +127,6 @@ function applyT(t,dt){
   const T=S.T;
   if(T.state==='away')return;
   const z=T.state==='zapped';
-  TEIA.update(t,dt,{scratch:T.state==='tamper'?1:0,shock:z?Math.min(1,T.zapAge/.1):0,baseY:z?Math.sin(t*60)*.04-Math.pow(Math.max(0,T.zapAge-.6),2)*6:0});
+  TEIA.update(t,dt,{scratch:T.state==='tamper'?1:0,shock:z?Math.min(1,T.zapAge/.1):0,baseY:(TEIA.group.userData.y0||0)+(z?Math.sin(t*60)*.04-Math.pow(Math.max(0,T.zapAge-.6),2)*6:0)});
 }
 

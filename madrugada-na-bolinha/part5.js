@@ -21,6 +21,7 @@ function placeTeia(i){
   if(i<0){TEIA.group.visible=false;TEIA.thread.visible=false;return}
   const c=CAMS[i];
   TEIA.group.position.set(c.lens[0],c.lens[1],c.lens[2]);
+  TEIA.group.userData.y0=c.lens[1];
   TEIA.group.lookAt(c.pos[0],c.pos[1],c.pos[2]);
   TEIA.group.visible=true;
   const top=c.lens[1]+.3,len=Math.max(.2,c.ceil-top);

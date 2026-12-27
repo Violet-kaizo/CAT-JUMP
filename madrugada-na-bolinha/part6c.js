@@ -331,17 +331,21 @@ function applyB(t,dt){
 
 /* ================= jumpscares exclusivos ================= */
 const JUMP_DEF={
-  jorjao:{m:()=>JORJAO,sfx:'scareJ',dur:1.7,rise:.2,d0:2.0,d1:.95,hy:.1,fy:-2.12,col:0xff4a3a,zoom:6,pose:()=>({jaw:1,grip:0,reach:1,scare:1,baseY:0})},
-  queijo:{m:()=>QUEIJO,sfx:'scareQ',dur:1.7,rise:.16,d0:2.2,d1:.8,hy:-.05,fy:-.72,col:0xff4a3a,zoom:8,pose:()=>({scan:0,tilt:.15,claw:true,scare:1,leap:1,hiss:1})},
+  jorjao:{m:()=>JORJAO,sfx:'scareJ',dur:1.7,rise:.2,d0:2.0,d1:.95,hd0:2.7,hd1:1.24,sc:.55,hy:-.16,fy:-2.12,col:0xff4a3a,zoom:6,pose:()=>({jaw:1,grip:0,reach:1,scare:1,baseY:0,pitch:0,gape:.85})},
+  queijo:{m:()=>QUEIJO,sfx:'scareQ',dur:1.7,rise:.16,d0:2.2,d1:.8,hd0:1.9,hd1:.76,sc:.55,hy:-.1,fy:-.72,col:0xff4a3a,zoom:8,pose:()=>({scan:0,tilt:.15,claw:true,scare:1,leap:1,hiss:1})},
   elastico:{m:()=>ELASTICO,sfx:'scareE',dur:1.5,rise:.3,d0:3.2,d1:.85,hy:-.1,fy:-1.8,col:0xffe06a,zoom:7,pose:()=>({scare:1,lock:1})},
   retalho:{m:()=>RETALHO,sfx:'scareR',dur:1.6,rise:.18,d0:2.6,d1:.8,hy:-.08,fy:-1.6,col:0x4be8ff,zoom:8,pose:()=>({scare:1,faceDetach:1,reach:1,lock:1})},
   lume:{m:()=>LUME,sfx:'scareL',dur:1.6,rise:.22,d0:3.4,d1:.9,hy:.0,fy:-1.3,col:0xffd94a,zoom:9,up:1.3,pose:()=>({scare:1,lock:1,glow:1,eye:1})},
   bolinhao:{m:()=>BOLINHAO,sfx:'scareB',dur:2.3,rise:.26,d0:3.8,d1:1.5,hy:-.3,fy:-2.0,col:0xff7a1a,zoom:10,pose:()=>({scare:1,lock:1,maw:1,furnace:1.4,roar:1})}
 };
 const JS_VEC=new THREE.Vector3();
+/* no susto, Jorjão e Queijinho encolhem e chegam mais perto: mesma imagem na tela, sem a mesa na frente */
+var JSCALED=null;
+function jumpReset(){if(JSCALED){JSCALED.scale.setScalar(1);JSCALED=null}}
 function jumpscare(who,preview){
   const def=JUMP_DEF[who];
   if(S.mode==='jump'||!def)return;
+  jumpReset();
   /* pre: o susto toca inteiro, mas o jogo continua depois (painel de ADM: imortal ou prévia) */
   S.mode='jump';S.jump={who,t:0,ay:0,pre:preview===false?false:(!!preview||ADM.god)};
   closeLock();closeCam();S.hiding=false;S.lightOn=false;S.door.by=null;
@@ -361,19 +365,26 @@ function updateJump(dt){
   const dist=lerp(def.d0,def.d1,k)+Math.sin(j.t*55)*.03*sh;
   const px=p[0]+d[0]*dist,pz=p[2]+d[2]*dist,jit=(Math.random()-.5)*.05*sh;
   g.visible=true;g.rotation.set(0,Math.atan2(p[0]-px,p[2]-pz),0);
+  const sc=def.sc||1;if(def.sc){g.scale.setScalar(sc);JSCALED=g}
   g.position.set(px+jit,p[1]+def.fy,pz);
   model.update(time,dt,def.pose(j.t,k));
   /* alinha a cabeça à altura dos olhos da câmera, onde quer que o modelo termine */
   if(g.updateMatrixWorld&&model.head&&model.head.getWorldPosition){
     try{
       g.updateMatrixWorld(true);model.head.getWorldPosition(JS_VEC);
-      const want=p[1]+def.hy+(def.up?def.up*(1-k):0);
+      const want=p[1]+def.hy*sc+(def.up?def.up*(1-k):0);
       j.ay=lerp(j.ay,want-JS_VEC.y,1-Math.exp(-30*dt));
       g.position.y+=j.ay;
+      /* focinhos longos: mantém a cabeça (não os pés) à distância certa, sem a câmera entrar nela */
+      if(def.hd1){
+        const hl=Math.hypot(d[0],d[2])||1,hx=d[0]/hl,hz=d[2]/hl;
+        const off=lerp(def.hd0,def.hd1,k)*sc-((JS_VEC.x-p[0])*hx+(JS_VEC.z-p[2])*hz);
+        g.position.x+=hx*off;g.position.z+=hz*off;
+      }
     }catch(e){}
   }
   jumpLight.color.setHex(def.col);jumpLight.position.set(p[0],p[1]+.2,p[2]);
-  jumpLight.intensity=j.t<def.dur-.1?(Math.random()<.7?5:1):0;
+  jumpLight.intensity=j.t<def.dur-.1?(Math.random()<.7?2.6:.6):0;
   S.shake=1;
   if(j.t>def.dur){if(j.pre)admEndPreview();else endGame(false,{who:j.who})}
 }

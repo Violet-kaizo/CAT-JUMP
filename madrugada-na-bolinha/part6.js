@@ -150,6 +150,7 @@ function updatePlay(dt){
   updateAtmos(dt);
 }
 function updateGame(dt){
+  if(JSCALED&&(S.mode==='play'||S.mode==='title'))jumpReset();
   if(S.mode==='play'){
     ATK.step(ADM.fzEn?0:dt);
     const st=SETS[S.set];

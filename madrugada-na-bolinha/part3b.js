@@ -87,7 +87,7 @@ roomBox(-60,30,8,8,3.2);
 /* ---------- câmeras de segurança ---------- */
 const CAMS=[
   {name:'CAM 1 · PALCO',short:'PALCO',pos:[-60,3.1,3.9],look:[-60,1.2,-4.0],ceil:3.6},
-  {name:'CAM 2 · SALÃO',short:'SALÃO',pos:[-66.5,3.2,-4.5],look:[-58,.9,2.0],ceil:3.6},
+  {name:'CAM 2 · SALÃO',short:'SALÃO',pos:[-66.5,3.2,-3.2],look:[-58,.9,2.0],ceil:3.6},
   {name:'CAM 3 · COZINHA',short:'COZINHA',pos:[-56.6,3.0,33.5],look:[-61,.9,28.4],ceil:3.2},
   {name:'CAM 4 · CORREDOR',short:'CORREDOR',pos:[-9.8,2.55,-1.0],look:[-3.4,1.1,-1.0],ceil:3.0}
 ];
