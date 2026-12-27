@@ -27,7 +27,7 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
   await page.click('#btnAdm');
   ok(await isOpen(),'botão ADM abre o painel');
   const tabs=await ev(()=>[...document.querySelectorAll('#adm .adm-t button')].map(b=>b.textContent));
-  ok(tabs.join(',')==='Noites,Inimigos,Chefão,Sustos,Sala','abas: '+tabs);
+  ok(tabs.join(',')==='Noites,Inimigos,Chefão,Sustos,Gráficos,Sala','abas: '+tabs);
   for(const t of ['inimigos','chefao','sustos','sala','noites']){
     await tab(t);
     ok(await ev(t=>[...document.querySelectorAll('#adm .adm-b')].filter(p=>!p.hidden).map(p=>p.dataset.p).join()===t,t),'aba '+t+' mostra só o próprio painel');

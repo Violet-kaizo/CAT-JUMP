@@ -174,7 +174,7 @@ const ADMUI=(()=>{
 .adm-h .tag{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber);border-radius:5px;padding:1px 6px}
 .adm-h .x{margin-left:auto}
 .adm-q{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px 12px;border-bottom:1px solid var(--line)}
-.adm-t{display:flex;gap:2px;padding:6px max(12px,env(safe-area-inset-right,0px)) 0 12px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
+.adm-t{display:flex;flex-wrap:wrap;gap:2px;padding:6px max(12px,env(safe-area-inset-right,0px)) 0 12px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
 .adm-t button{font:inherit;font-size:.78rem;letter-spacing:.06em;color:var(--dim);background:none;border:0;border-bottom:3px solid transparent;padding:8px 9px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .adm-t button[aria-selected="true"]{color:var(--cyan);border-bottom-color:var(--cyan)}
 .adm-t button:focus-visible,.ab:focus-visible,.adm summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
@@ -245,6 +245,9 @@ const ADMUI=(()=>{
     ['sustos','Sustos',
       sec('Jumpscares','<div class="jl">'+ADM_JUMPS.map(x=>'<button type="button" class="ab" style="--c:'+x[2]+'" data-a="jump" data-v="'+x[0]+'"><i></i>'+x[1]+'</button>').join('')+'</div><p class="hint">Toca o susto inteiro e o jogo continua. Fora de uma noite, abre uma sala vazia só para mostrar. A Teia não tem susto: ela quebra câmeras.</p>')
       +sec('Opções','<div class="g1">'+ab('tog','real','O susto termina a noite (tela de derrota)')+'</div><p class="hint">Com Imortal ligado o jogo continua mesmo assim, a não ser que esta opção esteja ligada.</p>')],
+    ['gfx','Gráficos',
+      sec('Qualidade','<div class="g4">'+Object.keys(FX.levels).map(k=>ab('gfxq',k,FX.levels[k])).join('')+'</div><p class="hint">No Auto o jogo baixa a qualidade sozinho se começar a travar.</p>')
+      +sec('Efeitos (ligue e desligue para comparar)','<div class="g2">'+Object.keys(FX.names).map(k=>ab('gfx',k,FX.names[k])).join('')+'</div>')],
     ['sala','Sala',
       sec('Equipamentos','<div class="g2">'+ab('fixFlash','','Consertar lanterna')+ab('flash','','Ligar/desligar lanterna')+ab('charge','','Recarregar choque')+ab('fixCams','','Consertar câmeras')+ab('breakCam','','Quebrar câmera atual')+ab('hideT','','Esconder/sair')+'</div>')
       +sec('Luz e energia','<div class="g2">'+ab('dark','','Apagão de teste')+ab('brk','','Disjuntor +1')+ab('flick','','Piscar a luz')+ab('amb','','Evento aleatório')+'</div><p class="hint">O apagão de teste termina com o disjuntor cheio (tecla B) ou apertando de novo.</p>')
@@ -259,6 +262,7 @@ const ADMUI=(()=>{
     +TABS.map(t=>'<div class="adm-b" role="tabpanel" data-p="'+t[0]+'" hidden>'+t[2]+'</div>').join('')
     +'<div class="adm-f" id="admMsg" aria-live="polite">Pronto.</div>';
   stage.appendChild(el);
+  FX.set&&FX.set(FX.state().mode);
   const dbg=document.createElement('pre');dbg.className='admdbg';dbg.hidden=true;dbg.setAttribute('aria-hidden','true');stage.appendChild(dbg);
   const msg=el.querySelector('#admMsg');
   let tab='noites';
@@ -294,6 +298,8 @@ const ADMUI=(()=>{
   const ACT={
     tab:v=>setTab(v),
     close:()=>close(),
+    gfxq:v=>{FX.set(v);say('Gráficos: '+FX.levels[v]+'.')},
+    gfx:v=>{say(FX.names[v]+(FX.toggle(v)?': ligado.':': desligado.'))},
     tog:v=>{ADM[v]=!ADM[v];if(v==='dbg'){dbg.hidden=!ADM.dbg;if(ADM.dbg)dbg.textContent=dbgText()}
       say(({god:'Imortal',hold:'Congelar ao abrir',fzTime:'Relógio parado',fzEn:'Inimigos parados',sand:'Sandbox',real:'Susto termina a noite',dbg:'Info na tela'})[v]+(ADM[v]?': ligado.':': desligado.'))},
     start:v=>{admStart(+v,ADM.sand);},

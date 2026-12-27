@@ -12,6 +12,7 @@ try{
     const pm=new THREE.PMREMGenerator(renderer);env=pm.fromEquirectangular(tx).texture;pm.dispose();
   }
 }catch(e){env=null}
+FX.env=env;
 const wear=canvasTex(128,128,(g,w,h)=>{
   g.fillStyle='#efedea';g.fillRect(0,0,w,h);KIT.noiseDots(g,w,h,1100,.22);KIT.blotch(g,w,h,12,'rgba(60,40,26,.3)');
   g.strokeStyle='rgba(30,20,14,.3)';g.lineWidth=1;for(let i=0;i<22;i++){const x=KIT.R()*w,y=KIT.R()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(KIT.R()-.5)*22,y+(KIT.R()-.5)*9);g.stroke()}
