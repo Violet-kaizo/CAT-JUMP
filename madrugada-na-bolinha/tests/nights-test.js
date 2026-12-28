@@ -98,24 +98,7 @@ await ev(()=>{const V=__g.mod.FIN;V.given=5;for(let i=0;i<5;i++)__g.mod.FINA.pla
 ok(await ev(()=>__g.S.mode!=='play'&&__g.S.mode!=='jump'),P+'n6 cinco fatias às 6h: final verdadeiro, modo '+await mode());
 await ev(()=>__g.MINI.skip&&__g.MINI.skip());
 
-/* ---- minigames ---- */
-await ev(()=>{__g.showTitle();__g.mod.MI.setManual(true);localStorage.clear();__g.progress.cakes=[0,0,0,0,0]});await step(2);
-const run=(n,bot,secs)=>ev(([n,bot,secs])=>{const MI=__g.mod.MI;let done=false;__g.MINI.play(n,()=>{done=true});const f=eval(bot);
-  for(let i=0;i<secs*30&&!MI.M.cardOn;i++){MI.tick(1/30);if(!MI.M.result)f(MI,MI.M.g,i)}
-  const r={result:MI.M.result,card:MI.M.cardOn,cake:!!__g.progress.cakes[n],txt:document.getElementById('miP').textContent};document.getElementById('miOk').click();r.done=done;return r},[n,bot,secs]);
-const BOTS={
- ritmo:s=>`(MI,g)=>{const n=g.notes.find(n=>!n.hit&&Math.abs(n.t-g.t)<.02);if(n&&(${s}||n.kind!==3))MI.M.G.tap(g,n.lane)}`,
- memo:s=>`(MI,g,i)=>{if(${s}&&i<4){const sp=MI.M.G.spider(g);MI.press(sp.x,sp.y)}if(i>5&&i%9===0){const a=g.cards.findIndex(q=>!q.ok&&!q.up);if(a>=0&&g.open.length===0){MI.M.G.flip(g,a);MI.M.G.flip(g,g.cards.findIndex((q,k)=>k!==a&&q.f===g.cards[a].f))}}}`,
- mart:s=>`(MI,g,i)=>{if(${s}&&i<3)MI.M.G.whack(g,4);g.holes.forEach((h,k)=>{if(h.who&&h.who!=='convidado'&&h.up>.5&&!h.hit)MI.M.G.whack(g,k)})}`,
- corre:s=>`(MI,g,i)=>{const G=MI.M.G,px=G.px();const o=g.obs.find(o=>o.x>px&&o.x-px<g.sp*.2);if(o&&g.j===0)G.jump(g);if(${s}){const b=g.ball.find(b=>!b.got&&b.at-g.t<.46&&b.at-g.t>.3);if(b&&g.j===0)G.jump(g);if(g.j===1&&g.vy<60&&g.ball.some(b=>!b.got&&Math.abs(b.at-g.t)<.25))G.jump(g)}}`,
- fogo:s=>`(MI,g)=>{const f=g.fl.slice().sort((a,b)=>b.y-a.y)[0];const P=MI.M.G.port();g.tx=(${s}&&g.pt<25)?P.x:f?f.x:g.x;if(${s}&&g.pt<25)g.heat=0}`};
-let k=0;for(const name of Object.keys(BOTS)){
-  await ev(n=>{__g.progress.cakes[n]=0},k);
-  let r=await run(k,BOTS[name](false),90);ok(r.result==='win'&&!r.cake&&r.card&&r.done&&/Pista/.test(r.txt),P+'mini '+name+' vence sem segredo e mostra pista '+JSON.stringify(r));
-  r=await run(k,BOTS[name](true),90);ok(r.cake,P+'mini '+name+' segredo dá o bolo '+JSON.stringify(r));
-  r=await run(k,'()=>{}',120);ok(name==='memo'||name==='ritmo'||name==='mart'||name==='fogo'||name==='corre'?r.result==='lose'&&r.done:true,P+'mini '+name+' parado perde '+JSON.stringify(r));
-  k++}
-ok(await ev(()=>__g.progress.cakes.join('')==='11111'),P+'os 5 bolos ficam salvos');
+/* os minigames em pixel art são testados em mini-test.js */
 const errs=h.errs.filter(e=>!/GL Driver|ERR_FAILED/.test(e));ok(!errs.length,P+'sem erros de página '+errs.slice(0,3));
 await h.browser.close()}
 console.log('passou',passes,'falhou',fails);process.exit(fails?1:0)})();

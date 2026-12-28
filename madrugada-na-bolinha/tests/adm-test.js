@@ -242,17 +242,15 @@ const A=(a,v)=>'#adm [data-a="'+a+'"]'+(v!==undefined?'[data-v="'+v+'"]':'');
   await page.click(A('loreClear'));
   ok(await ev(()=>__g.LORE.found()===0),'apagar arquivos');
   await ev(()=>{__g.LORE.instant=false});
-  await page.click(A('lore',0));
-  ok(!(await isOpen())&&await ev(()=>!document.getElementById('ovLore').hidden&&__g.S.mode==='title'),'minigame de lore fecha o painel e abre o overlay');
-  await ev(()=>{__g.LORE.closeAll()});
-  ok(await ev(()=>document.getElementById('ovLore').hidden),'fecha o minigame');
-  await page.click('#btnAdm');await tab('noites');await page.click(A('lore',-1));
-  ok(!(await isOpen())&&await ev(()=>!document.getElementById('ovLore').hidden),'botão Arquivos abre o arquivo');
-  await ev(()=>{__g.LORE.closeAll();__g.LORE.instant=true});
-  /* de dentro de uma noite o minigame leva ao menu */
+  await page.click(A('lore',-1));
+  ok(!(await isOpen())&&await ev(()=>!document.getElementById('ovLore').hidden&&__g.S.mode==='title'),'botão Arquivos fecha o painel e abre o arquivo');
+  await page.click('#loreClose');
+  ok(await ev(()=>document.getElementById('ovLore').hidden),'fecha o arquivo');
+  /* de dentro de uma noite o arquivo leva ao menu */
   await ev(()=>{__g.ADM.sand=true});await page.click('#btnAdm');await tab('noites');await page.click(A('start',0));await step(3);
-  await page.click('#btnAdmHud');await tab('noites');await page.click(A('lore',1));
-  ok(await ev(()=>__g.S.mode==='title'),'minigame pedido durante a noite encerra a noite e volta ao menu');
+  await page.click('#btnAdmHud');await tab('noites');await page.click(A('lore',-1));
+  ok(await ev(()=>__g.S.mode==='title'),'arquivo pedido durante a noite encerra a noite e volta ao menu');
+  await ev(()=>{__g.LORE.closeAll()});
 
   /* ---------- fim ---------- */
   await ev(()=>{__g.showTitle()});await step(10);

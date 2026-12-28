@@ -143,9 +143,9 @@ function admFixFlash(){
 }
 function admLore(unlock){
   const d={f:{},s:{}};
-  if(unlock){LORE._dbg.fr.forEach(f=>{d.f[f.id]=1});[0,1,2].forEach(n=>{d.s[n]=1})}
+  if(unlock){LORE._dbg.fr.forEach(f=>{d.f[f.id]=1});[0,1,2,3,4].forEach(n=>{d.s[n]=1})}
   const sv=LORE._dbg.save();sv.f=d.f;sv.s=d.s;
-  try{localStorage.setItem('madrugada-na-bolinha-lore',JSON.stringify(d))}catch(e){}
+  try{localStorage.setItem('madrugada-na-bolinha-lore2',JSON.stringify(d))}catch(e){}
   refreshLore();
 }
 function admLoreGame(n){
@@ -232,9 +232,9 @@ const ADMUI=(()=>{
       sec('Começar noite','<div class="g3">'+NN.map((n,i)=>ab('start',i,'N'+(i+1)+'<small>'+n+'</small>')).join('')+'</div><div class="g1">'+ab('tog','sand','Sem inimigos (sandbox)')+'</div><p class="hint">Vale mesmo com a noite bloqueada. No sandbox o relógio fica parado e você chama os inimigos na aba Inimigos.</p>')
       +sec('Relógio','<div class="rd" data-rd="clock"></div><div class="g3">'+['12 AM','1 AM','2 AM','3 AM','4 AM','5 AM'].map((h,i)=>ab('time',i,h)).join('')+'</div><div class="g2">'+ab('time','end','Pular para 5:56')+ab('win','','Vencer a noite','go')+'</div><div class="g5">'+[.5,1,2,4,8].map(s=>ab('speed',s,'×'+s)).join('')+'</div><p class="hint">Na noite 4, chegar às 6 AM sem fugir é derrota.</p>')
       +sec('Progresso','<div class="g2">'+ab('unlock','','Liberar tudo')+ab('resetProg','','Resetar progresso','warn')+ab('noCakes','','Zerar bolos','warn')+ab('noCp','','Apagar save das 5 AM','warn')+'</div><p class="hint">Liberar tudo abre as 6 noites e dá os 5 bolos.</p>')
-      +sec('Minigames dos bolos','<div class="g3">'+['Ritmo','Memória','Martelo','Corrida','Fogo'].map((n,i)=>ab('mini',i,n)).join('')+'</div>')
+      +sec('Minigames dos bolos','<div class="g3">'+['Festa','Esconde','Porta','Vigia 7','Bolo'].map((n,i)=>ab('mini',i,n)).join('')+'</div>')
       +sec('Finais','<div class="g3">'+ab('fim','normal','Normal')+ab('fim','unlock','Libera noite 6')+ab('fim','true','Verdadeiro')+'</div>')
-      +sec('Lore','<div class="g4">'+ab('lore',0,'Lore 1')+ab('lore',1,'Lore 2')+ab('lore',2,'Lore 3')+ab('lore',-1,'Arquivos')+'</div><div class="g2">'+ab('loreAll','','Liberar arquivos')+ab('loreClear','','Apagar arquivos','warn')+'</div><p class="hint">Minigames e finais abrem pelo menu: uma noite em andamento é encerrada.</p>')
+      +sec('História','<div class="g3">'+ab('lore',-1,'Arquivos')+'</div><div class="g2">'+ab('loreAll','','Liberar arquivos')+ab('loreClear','','Apagar arquivos','warn')+'</div><p class="hint">Minigames e finais abrem pelo menu: uma noite em andamento é encerrada.</p>')
       +sec('Sair','<div class="g1">'+ab('menu','','Voltar ao menu')+'</div>')],
     ['inimigos','Inimigos','<div id="admEn"></div>'],
     ['chefao','Chefão',

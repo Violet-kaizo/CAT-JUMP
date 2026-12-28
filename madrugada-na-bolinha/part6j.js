@@ -82,27 +82,35 @@ function applyJ(t,dt){
 
 /* ---------- minigame da bola: segure o dedo/mouse na bola 3 vezes ---------- */
 const BALLGAME=(()=>{
-  let root=null,ball=null,svg=null,arc=null,cnt=null,bar=null,hint=null,st=null;
-  const R2=2*Math.PI*54;
+  let root=null,ball=null,cv=null,bar=null,hint=null,st=null,last='';
+  const DIG={'1':'.X.|XX.|.X.|.X.|XXX','2':'XX.|..X|.X.|X..|XXX','3':'XX.|..X|.X.|..X|XX.','4':'X.X|X.X|XXX|..X|..X','5':'XXX|X..|XX.|..X|XX.','6':'.XX|X..|XXX|X.X|XXX','/':'..X|..X|.X.|X..|X..'};
+  /* bola em pixel art (36x36): 16 blocos de progresso em volta e o contador no meio */
+  function paint(k,label){
+    const n=Math.floor(clamp(k,0,1)*16+.001),key=n+label;if(key===last)return;last=key;
+    const g=cv.getContext('2d'),R_=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},disc=(x,y,r,c)=>{for(let i=-r;i<=r;i++){const d=Math.floor(Math.sqrt(r*r+r*.8-i*i));R_(x-d,y+i,d*2+1,1,c)}};
+    g.clearRect(0,0,36,36);
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2-Math.PI/2,x=Math.round(16.5+Math.cos(a)*15.5),y=Math.round(16.5+Math.sin(a)*15.5);R_(x,y,3,3,'#141018');R_(x,y,2,2,i<n?'#7dffb0':'#6a647e')}
+    disc(18,18,12,'#141018');disc(18,18,11,'#a85a10');disc(17,17,10,'#f0a020');disc(16,16,7,'#ffd23f');R_(11,11,4,2,'#fff6c8');R_(11,13,2,2,'#fff6c8');
+    let x=18-Math.floor((label.length*4-1)/2);
+    for(const ch of label){const d=DIG[ch];if(d)d.split('|').forEach((row,y)=>{for(let q=0;q<3;q++)if(row[q]==='X'){R_(x+q+1,17+y,1,1,'#fff6c8');R_(x+q,16+y,1,1,'#5a2d00')}});x+=4}
+  }
   function build(){
     if(root)return;
     const css=document.createElement('style');css.id='ballcss';
-    css.textContent='#ballRoot{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}#ballRoot[hidden]{display:none}'
-    +'#ballRoot .ball{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;cursor:pointer;transform:translate(-50%,-50%);background:radial-gradient(circle at 34% 28%,#fff1b8,#ffbf1f 55%,#9a5a00);box-shadow:0 0 28px rgba(255,190,40,.75),inset 0 -8px 14px rgba(90,40,0,.55);transition:transform .08s,opacity .15s}'
-    +'#ballRoot .ball.hold{transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 44px rgba(255,230,120,.95),inset 0 -8px 14px rgba(90,40,0,.55)}'
-    +'#ballRoot .ball.warn{animation:ballwarn .35s infinite alternate}@keyframes ballwarn{to{opacity:.55}}'
+    css.textContent='#ballRoot{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;font-family:VT323,var(--mono)}#ballRoot[hidden]{display:none}'
+    +'#ballRoot .ball{position:absolute;pointer-events:auto;touch-action:none;cursor:pointer;transform:translate(-50%,-50%);transition:transform .08s steps(2),opacity .15s steps(3)}'
+    +'#ballRoot .ball.hold{transform:translate(-50%,-50%) scale(1.14)}'
+    +'#ballRoot .ball.warn{animation:ballwarn .35s steps(2) infinite alternate}@keyframes ballwarn{to{opacity:.5}}'
     +'#ballRoot .ball.jump{opacity:0;transform:translate(-50%,-50%) scale(.4)}'
-    +'#ballRoot svg{position:absolute;inset:-26%;width:152%;height:152%;pointer-events:none;transform:rotate(-90deg)}'
-    +'#ballRoot svg circle{fill:none;stroke-width:7;stroke-linecap:round}'
-    +'#ballRoot .cnt{position:absolute;inset:0;display:grid;place-items:center;font:700 1.5rem/1 inherit;color:#5a2d00;pointer-events:none}'
-    +'#ballRoot .gripbar{position:absolute;left:50%;top:max(58px,calc(env(safe-area-inset-top,0px) + 50px));transform:translateX(-50%);width:min(56vw,300px);height:10px;border-radius:6px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);overflow:hidden}'
-    +'#ballRoot .gripbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb300,#ff3b2a)}'
-    +'#ballRoot .bhint{position:absolute;left:50%;top:calc(max(58px,env(safe-area-inset-top,0px) + 50px) + 18px);transform:translateX(-50%);color:#ffe9b0;font-size:.82rem;text-shadow:0 1px 4px #000;white-space:nowrap}';
+    +'#ballRoot canvas{position:absolute;left:-26%;top:-26%;width:152%;height:152%;pointer-events:none;image-rendering:pixelated}'
+    +'#ballRoot .gripbar{position:absolute;left:50%;top:max(58px,calc(env(safe-area-inset-top,0px) + 50px));transform:translateX(-50%);width:min(56vw,300px);height:16px;background:#141018;border:3px solid #f4f0e0;box-shadow:0 0 0 3px #141018;overflow:hidden;box-sizing:border-box}'
+    +'#ballRoot .gripbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ff3b2a 0 8px,#141018 8px 10px)}'
+    +'#ballRoot .bhint{position:absolute;left:50%;top:calc(max(58px,env(safe-area-inset-top,0px) + 50px) + 20px);transform:translateX(-50%);color:#ffd23f;font-size:1.35rem;text-shadow:2px 2px 0 #141018;white-space:nowrap}';
     document.head.appendChild(css);
     root=document.createElement('div');root.id='ballRoot';root.className='nolook';root.hidden=true;
-    root.innerHTML='<div class="gripbar"><i></i></div><div class="bhint"></div><div class="ball"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="rgba(0,0,0,.35)"/><circle class="arc" cx="60" cy="60" r="54" stroke="#7dffb0" stroke-dasharray="'+R2.toFixed(1)+'" stroke-dashoffset="'+R2.toFixed(1)+'"/></svg><div class="cnt"></div></div>';
+    root.innerHTML='<div class="gripbar"><i></i></div><div class="bhint"></div><div class="ball"><canvas width="36" height="36"></canvas></div>';
     $('stage').appendChild(root);
-    ball=root.querySelector('.ball');svg=root.querySelector('svg');arc=root.querySelector('.arc');cnt=root.querySelector('.cnt');bar=root.querySelector('.gripbar i');hint=root.querySelector('.bhint');
+    ball=root.querySelector('.ball');cv=root.querySelector('canvas');bar=root.querySelector('.gripbar i');hint=root.querySelector('.bhint');
     const hit=e=>{if(!st)return false;const r=ball.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;return Math.hypot(e.clientX-cx,e.clientY-cy)<=r.width*.62};
     ball.addEventListener('pointerdown',e=>{if(!st)return;e.preventDefault();e.stopPropagation();st.ptr=true;try{ball.setPointerCapture(e.pointerId)}catch(_){}});
     ball.addEventListener('pointermove',e=>{if(st&&st.ptr)st.ptr=hit(e)});
@@ -129,8 +137,7 @@ const BALLGAME=(()=>{
       st=Object.assign({need:3,hold:1.5,moveEvery:10,radius:46,done:0,prog:0,timer:0,ptr:false,kb:false,x:-999,y:-999,onProgress:null,onDone:null,onTick:null,label:'Segure a bola'},o||{});
       st.timer=st.moveEvery;api.active=true;api.holding=false;
       ball.style.width=ball.style.height=(st.radius*2)+'px';
-      root.hidden=false;hint.textContent=st.label;cnt.textContent='1/'+st.need;
-      arc.setAttribute('stroke-dashoffset',R2.toFixed(1));
+      root.hidden=false;hint.textContent=st.label;last='';paint(0,'1/'+st.need);
       place();SFX.click&&SFX.click();
       return{stop:api.stop,get done(){return st?st.done:0},get active(){return api.active}};
     },
@@ -142,13 +149,13 @@ const BALLGAME=(()=>{
       if(h){st.prog+=dt/st.hold}else st.prog=Math.max(0,st.prog-dt*1.4);
       if(st.onTick)st.onTick(dt,h);
       ball.classList.toggle('hold',h);ball.classList.toggle('warn',st.timer<2.5);
-      arc.setAttribute('stroke-dashoffset',(R2*(1-clamp(st.prog,0,1))).toFixed(1));
+      paint(st.prog,(st.done+1)+'/'+st.need);
       if(st.prog>=1){
         st.done++;st.prog=0;SFX.hit&&SFX.hit();
         const need=st.need,d=st.done,cb=st.onProgress,fin=st.onDone;
         if(cb)cb(d,need);
         if(d>=need){api.stop();if(fin)fin();return}
-        cnt.textContent=(d+1)+'/'+need;st.timer=st.moveEvery;place();
+        st.timer=st.moveEvery;place();
       }else if(st.timer<=0){st.timer=st.moveEvery;st.prog=0;place();SFX.click&&SFX.click()}
     },
     gripBar(k){if(bar)bar.style.width=(clamp(k,0,1)*100).toFixed(0)+'%'}
