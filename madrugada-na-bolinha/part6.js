@@ -103,13 +103,13 @@ function openCam(){
   if(pushBusy())return;
   if(S.mode!=='play'||S.hiding||S.lock.open)return;
   if(S.dark){toast('Sem energia! Use o disjuntor.',true,1800);SFX.miss();return}
-  S.view='cam';$('monitor').hidden=false;S.lightOn=false;SFX.click();flashScreen('rgba(255,255,255,.12)',80);
+  S.view='cam';$('monitor').hidden=false;S.lightOn=false;SFX.click();FX.burst();flashScreen('rgba(255,255,255,.07)',70);
 }
 function closeCam(){
   if(S.view!=='cam')return;
   S.view='office';$('monitor').hidden=true;SFX.click();
 }
-function selectCam(i){S.camIdx=i;SFX.click();flashScreen('rgba(255,255,255,.14)',70)}
+function selectCam(i){S.camIdx=i;SFX.click();FX.burst();flashScreen('rgba(255,255,255,.07)',60)}
 /* ---------- esconder, lanterna, susto e vitória ---------- */
 function toggleHide(){
   if(pushBusy())return;

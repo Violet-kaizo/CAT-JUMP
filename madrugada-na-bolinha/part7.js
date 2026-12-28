@@ -213,8 +213,9 @@ wire('btnSound',()=>{
   $('btnSound').setAttribute('aria-pressed',muted?'false':'true');
   $('btnSound').firstChild.nodeValue=muted?'Mudo':'Som';
 });
+$('camMap').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 29V35M22 64V70M62 64V70M79 83H81" /></svg><div class="you" aria-hidden="true"><i></i>VOCÊ</div>');
 const camBtns=CAMS.map((c,i)=>{
-  const b=mkBtn(c.short,'',()=>{selectCam(i);b.blur()});
+  const b=mkBtn(c.short,'rm'+i,()=>{selectCam(i);b.blur()});b.dataset.cam='CAM '+(i+1);
   $('camMap').appendChild(b);return b;
 });
 
@@ -284,6 +285,7 @@ function updateHud(){
 
 /* ---------- ambiente, desenho e laço principal ---------- */
 function ambientFx(t){
+  detailTick(t);
   fanBlades.rotation.z=t*16;fanHead.rotation.y=Math.sin(t*.45)*.7;
   const f=clamp(S.t/S.cfg.dur,0,1)*6;
   clockMin.rotation.z=-f*TAU;clockHr.rotation.z=-f/12*TAU;

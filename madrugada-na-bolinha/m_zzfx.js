@@ -42,18 +42,25 @@ vec3 s(vec2 o){vec3 c=texture2D(t,vUv+o*px).rgb;float m=max(c.r,max(c.g,c.b)),l=
 void main(){gl_FragColor=vec4((s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.25,1.);}`,{t:U(null),px:U(new T.Vector2())});
 const mBlur=shader(`uniform sampler2D t;uniform vec2 d;varying vec2 vUv;
 void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.384).rgb+texture2D(t,vUv-d*1.384).rgb)*.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.0702;gl_FragColor=vec4(c,1.);}`,{t:U(null),d:U(new T.Vector2())});
-const mComp=shader(`uniform sampler2D tS,tB1,tB2;uniform float bloom,sat,con,vig,grain,ab,time,grade;uniform vec3 lift,gain;varying vec2 vUv;
+const mComp=shader(`uniform sampler2D tS,tB1,tB2;uniform float bloom,sat,con,vig,grain,ab,time,grade,cctv,sw;uniform vec3 lift,gain;varying vec2 vUv;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec2 d=vUv-.5;vec2 o=d*dot(d,d)*ab*grade;
-vec3 c=vec3(texture2D(tS,vUv-o).r,texture2D(tS,vUv).g,texture2D(tS,vUv+o).b);
-vec3 bl=(texture2D(tB1,vUv).rgb*.6+texture2D(tB2,vUv).rgb*.9)*bloom;
+void main(){vec2 uv=vUv;
+if(cctv>.5){vec2 q=uv-.5;uv=.5+q*(1.+.11*dot(q,q))*.972;float row=floor(uv.y*110.);
+uv.x+=(h(vec2(row,floor(time*11.)))-.5)*(.0016+.07*sw*sw)+sin(uv.y*26.+time*5.)*.0005;}
+vec2 d=uv-.5;vec2 o=d*dot(d,d)*ab*grade;
+vec3 c=vec3(texture2D(tS,uv-o).r,texture2D(tS,uv).g,texture2D(tS,uv+o).b);
+vec3 bl=(texture2D(tB1,uv).rgb*.6+texture2D(tB2,uv).rgb*.9)*bloom;
 c=1.-(1.-c)*(1.-clamp(bl,0.,1.));
 if(grade>.5){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);
 c+=lift*(1.-smoothstep(0.,.55,l));c*=mix(vec3(1.),gain,smoothstep(.04,.75,l));
 c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),con);
 c*=1.-vig*smoothstep(.28,.82,length(d));
 c+=(h(vUv*vec2(1973.,927.)+fract(time*7.31))-.5)*grain;}
-gl_FragColor=vec4(c,1.);}`,{tS:U(null),tB1:U(null),tB2:U(null),bloom:U(1),sat:U(1),con:U(0),vig:U(0),grain:U(0),ab:U(0),time:U(0),grade:U(1),lift:U(new T.Vector3()),gain:U(new T.Vector3(1,1,1))});
+if(cctv>.5){float y=fract(vUv.y*.8+time*.13);c*=1.+.11*smoothstep(.8,.9,y)*(1.-smoothstep(.9,1.,y));
+c*=.985+.015*sin(time*37.);
+c=mix(c,vec3(h(floor(vUv*vec2(300.,170.))+fract(time*13.7)*91.)*.85),clamp(sw*.9,0.,1.));
+vec2 e=step(vec2(0.),uv)*step(uv,vec2(1.));c*=e.x*e.y;}
+gl_FragColor=vec4(c,1.);}`,{tS:U(null),tB1:U(null),tB2:U(null),bloom:U(1),sat:U(1),con:U(0),vig:U(0),grain:U(0),ab:U(0),time:U(0),grade:U(1),cctv:U(0),sw:U(0),lift:U(new T.Vector3()),gain:U(new T.Vector3(1,1,1))});
 function pass(m,t){quad.material=m;renderer.setRenderTarget(t);renderer.render(qScene,qCam)}
 
 /* ---------- color grading: um clima por noite ---------- */
@@ -64,7 +71,7 @@ const P={
   sonho:{lift:[.024,.0,.032],gain:[1.06,.97,1.08],sat:1.2,con:.05,vig:.18,bloom:1.2},
   chefe:{lift:[.026,-.004,-.004],gain:[1.11,.94,.9],sat:1.1,con:.2,vig:.26,bloom:1.1},
   festa:{lift:[.018,.0,.012],gain:[1.13,1.01,.86],sat:1.14,con:.14,vig:.22,bloom:1.1},
-  camera:{lift:[-.004,.02,.006],gain:[.95,1.06,.94],sat:.5,con:.15,vig:.3,bloom:.5,grain:.08,ab:.022},
+  camera:{lift:[-.004,.02,.006],gain:[.95,1.06,.94],sat:.55,con:.17,vig:.34,bloom:.36,grain:.085,ab:.02},
   susto:{lift:[.014,-.004,-.004],gain:[1.02,.9,.88],sat:1.12,con:.34,vig:.4,bloom:.4,grain:.075,ab:.04}
 };
 function mood(){
@@ -412,9 +419,12 @@ function draw(sc,cam){
     blur(b1a,b2a,1/b2a.width,0);blur(b2a,b2b,0,1/b2a.height);
   }
   grade(dt);
-  const u=mComp.uniforms;u.tS.value=sceneRT.texture;u.tB1.value=b1a.texture;u.tB2.value=b2b.texture;u.time.value=t%97;u.grade.value=on.grade?1:0;
+  const u=mComp.uniforms;
+  u.cctv.value=mood()===P.camera?1:0;u.sw.value=Math.max(0,1-(t-burstT)/.32);u.tS.value=sceneRT.texture;u.tB1.value=b1a.texture;u.tB2.value=b2b.texture;u.time.value=t%97;u.grade.value=on.grade?1:0;
   pass(mComp,null);
 }
+let burstT=-9;
+FX.burst=()=>{burstT=performance.now()/1000};
 FX.draw=(sc,cam)=>{
   if(!broken){
     try{draw(sc,cam);return}

@@ -14,7 +14,7 @@ const ADOPTED=new Set();
 function regSet(name,def){SETS[name]=Object.assign({name,scene:null},def);return SETS[name]}
 function curSet(){return SETS[S.set]||null}
 /* gráficos: o módulo m_zzfx.js troca o desenho simples pelo completo */
-const FX={draw:(s,c)=>renderer.render(s,c),env:null,levels:{},names:{}};
+const FX={draw:(s,c)=>renderer.render(s,c),burst:()=>{},env:null,levels:{},names:{}};
 /* cena que o laço desenha: o susto sempre acontece na cena principal (o monstro fica diante da câmera) */
 function renderScene(){
   if(S.mode==='jump'||(S.mode==='lost'&&S.jump))return scene;
