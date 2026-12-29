@@ -41,6 +41,7 @@ const ceilTex=(base,line)=>canvasTex(256,256,(g,w,h)=>{
   const s=g.createRadialGradient(180,70,4,180,70,52);s.addColorStop(0,'rgba(70,44,16,.55)');s.addColorStop(.8,'rgba(90,60,22,.28)');s.addColorStop(1,'rgba(90,60,22,0)');g.fillStyle=s;g.fillRect(120,10,130,130);
   g.strokeStyle=line;g.lineWidth=5;for(const v of [0,128,256]){g.beginPath();g.moveTo(v,0);g.lineTo(v,h);g.moveTo(0,v);g.lineTo(w,v);g.stroke()}
 });
+DT.bake=bake;
 function ceiling(p,cx,cz,w,d,h,base,line){
   const t=ceilTex(base,line);t.repeat.set(w/1.5,d/1.5);
   Pl(p,w,d,tm(t,.95),cx,h-.006,cz,0,Math.PI/2);
@@ -311,5 +312,6 @@ return function(t){
   fireM.emissiveIntensity=1.5+Math.sin(t*13)*.25+Math.random()*.35;
   staticTex.offset.set(Math.random(),Math.random());
   if(staticM.color.setScalar)staticM.color.setScalar(.45*power);
+  if(DT.extra)DT.extra(t);
 };
 })();

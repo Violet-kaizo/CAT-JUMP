@@ -306,7 +306,7 @@ function dustStep(d,cam,t){
 
 /* ---------- reflexo planar no chão ---------- */
 const vc=new T.PerspectiveCamera(),texM=new T.Matrix4(),rot=new T.Matrix4(),NUP=new T.Vector3(0,1,0),plane=new T.Plane(),clip=new T.Vector4(),qv=new T.Vector4(),look=new T.Vector3(),vp=new T.Vector3();
-const REFL={office:[1,.6],service:[1.1,1.6],basement:[.95,.9],final:[1.15,.6]};
+const REFL={office:[1,.6],service:[1.1,1.6],basement:[.55,.6],final:[1.15,.6]};
 const reflMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
   uniforms:{t:U(null),tm:U(texM.clone()),k:U(.4),wet:U(.6),fogD:U(.03),px:U(new T.Vector2())},
   vertexShader:`uniform mat4 tm;varying vec4 vR;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=tm*w;gl_Position=projectionMatrix*viewMatrix*w;}`,
