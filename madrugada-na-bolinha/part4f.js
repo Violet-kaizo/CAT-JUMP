@@ -125,6 +125,7 @@ function buildBolinhao(){
   finishModel(g);
   g.userData={arms,legs,head,halves,eyes,hatch};
   return{
+    kind:'bolinhao',parts:{hip,spine,head,arms,legs,crown,stacks,eglow,eye2M},
     group:g,head,eyeM,coreM,furnM,furG,coreG,
     update(t,dt,p){
       const sc=p.scare||0,fl=p.flinch||0,roar=p.roar||0,walk=dv(p.walk,0);

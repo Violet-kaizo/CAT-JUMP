@@ -336,12 +336,12 @@ const JUMP_DEF={
   elastico:{m:()=>ELASTICO,sfx:'scareE',dur:1.5,rise:.3,d0:3.2,d1:.85,hy:-.1,fy:-1.8,col:0xffe06a,zoom:7,pose:()=>({scare:1,lock:1})},
   retalho:{m:()=>RETALHO,sfx:'scareR',dur:1.6,rise:.18,d0:2.6,d1:.8,hy:-.08,fy:-1.6,col:0x4be8ff,zoom:8,pose:()=>({scare:1,faceDetach:1,reach:1,lock:1})},
   lume:{m:()=>LUME,sfx:'scareL',dur:1.6,rise:.22,d0:3.4,d1:.9,hy:.0,fy:-1.3,col:0xffd94a,zoom:9,up:1.3,pose:()=>({scare:1,lock:1,glow:1,eye:1})},
-  bolinhao:{m:()=>BOLINHAO,sfx:'scareB',dur:2.3,rise:.26,d0:3.8,d1:1.5,hy:-.3,fy:-2.0,col:0xff7a1a,zoom:10,pose:()=>({scare:1,lock:1,maw:1,furnace:1.4,roar:1})}
+  bolinhao:{m:()=>BOLINHAO,sfx:'scareB',dur:2.3,rise:.26,d0:3.8,d1:1.5,hd0:3.6,hd1:1.85,sc:.55,hy:-.1,li:.4,fy:-2.0,col:0xff7a1a,zoom:10,pose:()=>({scare:1,lock:1,maw:1,furnace:1.4,roar:1,headX:.9})}
 };
 const JS_VEC=new THREE.Vector3();
 /* no susto, Jorjão e Queijinho encolhem e chegam mais perto: mesma imagem na tela, sem a mesa na frente */
 var JSCALED=null;
-function jumpReset(){if(JSCALED){JSCALED.scale.setScalar(1);JSCALED=null}}
+function jumpReset(){if(JSCALED){JSCALED.scale.setScalar(JSCALED.userData.js0||1);JSCALED=null}}
 function jumpscare(who,preview){
   const def=JUMP_DEF[who];
   if(S.mode==='jump'||!def)return;
@@ -365,7 +365,7 @@ function updateJump(dt){
   const dist=lerp(def.d0,def.d1,k)+Math.sin(j.t*55)*.03*sh;
   const px=p[0]+d[0]*dist,pz=p[2]+d[2]*dist,jit=(Math.random()-.5)*.05*sh;
   g.visible=true;g.rotation.set(0,Math.atan2(p[0]-px,p[2]-pz),0);
-  const sc=def.sc||1;if(def.sc){g.scale.setScalar(sc);JSCALED=g}
+  const sc=def.sc||1;if(def.sc){if(JSCALED!==g){g.userData.js0=g.scale.x;JSCALED=g}g.scale.setScalar(sc)}
   g.position.set(px+jit,p[1]+def.fy,pz);
   model.update(time,dt,def.pose(j.t,k));
   /* alinha a cabeça à altura dos olhos da câmera, onde quer que o modelo termine */
@@ -384,7 +384,7 @@ function updateJump(dt){
     }catch(e){}
   }
   jumpLight.color.setHex(def.col);jumpLight.position.set(p[0],p[1]+.2,p[2]);
-  jumpLight.intensity=j.t<def.dur-.1?(Math.random()<.7?2.6:.6):0;
+  jumpLight.intensity=j.t<def.dur-.1?(Math.random()<.7?2.6:.6)*(def.li||1):0;
   S.shake=1;
   if(j.t>def.dur){if(j.pre)admEndPreview();else endGame(false,{who:j.who})}
 }

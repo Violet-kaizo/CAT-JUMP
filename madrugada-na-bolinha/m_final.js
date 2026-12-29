@@ -177,7 +177,7 @@ const DONO=(function(){
     for(let i=0;i<3;i++){f.add(at(KIT.ball(.065,tan,1,.75,1),(i-1)*.1,-.02,.21));const c=cone(.024,.11,bone_,8);c.rotation.x=Math.PI*.55;f.add(at(c,(i-1)*.1,-.035,.3))}
     f.add(at(cyl(.08,.1,.1,dark,14),0,.11,-.06));return f})()}));
   const A=V3(0,0,0),Tg=V3(0,0,0),Bd=V3(0,0,0);
-  const m={group:g,head,update(t,dt,p){
+  const m={group:g,head,kind:'dono',parts:{body,arms,legs,jaw,hat,heart},update(t,dt,p){
     p=p||{};const sc_=p.scare?1:0,w=p.walk||0,re=p.reach||0,sit=p.sit||0,calm=p.calm||0;
     body.position.y=.95-sit*.45+Math.abs(Math.sin(t*5))*.06*w+Math.sin(t*1.5)*.012;body.rotation.x=(p.lean||0)+sc_*.12;body.rotation.z=Math.sin(t*5)*.06*w;
     const bk=1+Math.sin(t*(calm?1.4:5))*.14;heart.scale.setScalar(bk);eng.children.forEach(c=>{c.rotation.z=t*(calm?.3:1.6)});
@@ -195,7 +195,7 @@ const DONO=(function(){
 })();
 ALL_MODELS.push(DONO);DONO.group.visible=false;scene.add(DONO.group);
 DEATH_TXT.dono='O Dono pegou você.';
-JUMP_DEF.dono={m:()=>DONO,sfx:'scareB',dur:2,rise:.3,d0:3.4,d1:.9,hy:-.12,fy:-2.3,col:0xff3a2a,zoom:9,pose:()=>({scare:1})};
+JUMP_DEF.dono={m:()=>DONO,sfx:'scareB',dur:2,rise:.3,d0:3.4,d1:.9,hd0:2.6,hd1:1.4,sc:.8,hy:-.1,fy:-2.3,col:0xff3a2a,zoom:9,pose:()=>({scare:1})};
 /* máscaras da vitrine */
 function mask(kind){
   const g=new THREE.Group(),angry=kind==='angry',m=angry?mat(0xc0222a,{roughness:.35,emissive:0x300408}):mat(0xf6f0e4,{roughness:.3,emissive:0x2a2418}),k=mat(0x08040a,{roughness:.4});
@@ -319,7 +319,7 @@ function poseAll(t,dt){
   else if(P&&P.type==='door'){
     const sx=P.side==='L'?-1:1,face=-sx*1.25;
     if(P.state==='walk'){const u=clamp(P.t/P.walkT,0,1);if(u>.55)put(sx*lerp(5.6,4.7,(u-.55)/.45),0,-.5,face,{walk:1,lean:.1})}
-    else if(P.state==='at')put(sx*(doors[P.side].held?4.55:lerp(4.6,3.7,clamp((P.open||0)/P.W,0,1))),0,-.5,face,{reach:clamp((P.open||0)/P.W+.2,0,1),jaw:.4,lean:.15,look:Math.sin(t*3)*.3});
+    else if(P.state==='at')put(sx*(doors[P.side].held?4.55:lerp(4.6,3.7,clamp((P.open||0)/P.W,0,1))),0,-.5,face,{reach:clamp((P.open||0)/P.W+.2,0,1),jaw:.4,lean:.15,look:Math.sin(t*3)*.3,knock:1});
     else if(P.state==='leave')put(sx*(4.6+P.t),0,-.5,-face,{walk:1});
     else if(P.state==='attack')put(sx*lerp(3.7,1.4,clamp(P.t/.4,0,1)),0,lerp(-.5,1,P.t/.4),face*.6,{reach:1,jaw:1,scare:1});
   }else if(P&&P.type==='candles'){put(0,0,lerp(-2.7,-.9,clamp(P.t/P.W,0,1)),0,{reach:clamp(P.t/P.W,0,1),jaw:.3,lean:.1})}

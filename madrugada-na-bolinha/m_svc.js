@@ -243,7 +243,7 @@ const AGULHA=(function(){
     for(let k=0;k<4;k++){const f=cone(.012,.26,mIron,5);f.position.set((k-1.5)*.028,.13,0);f.rotation.z=(1.5-k)*.14;hand.add(f)}
     hand.add(sph(.035,mPorc,8,8));return{l,hand,s,low:i>1}});
   const A=new THREE.Vector3(),Tg=new THREE.Vector3(),Bd=new THREE.Vector3(),D=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
-  const m={group:g,head,update(t,dt,p){
+  const m={group:g,head,kind:'agulha',parts:{arms,hair,mouth,spool,eR},update(t,dt,p){
     p=p||{};const sc_=p.scare?1:0,r=sc_?1:(p.reach||0),j=(p.jerk||0);
     arms.forEach((a,i)=>{
       const sw=Math.sin(t*(1.3+i*.4)+i*2)*.1*(1-r)+(sc_?Math.sin(t*34+i)*.05:0);
@@ -305,7 +305,7 @@ const XERETA=(function(){
   const paws=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.38,.62,.18);g.add(p);p.add(KIT.ball(.12,pink,1.2,.62,1));
     const wr=at(cyl(.07,.09,.13,skin,14),-s*.05,0,-.11);wr.rotation.set(Math.PI/2,0,s*.5);p.add(wr);
     for(let k=0;k<4;k++){const x=(k-1.5)*.066;p.add(at(KIT.ball(.038,pink,1,.85,1.3),x,0,.11));const c=cone(.025,.2,claw,8);c.rotation.x=Math.PI*.6;p.add(at(c,x,-.035,.23))}return p});
-  const m={group:g,head,update(t,dt,p){
+  const m={group:g,head,kind:'xereta',parts:{ears,paws,nose,jaw,lg},update(t,dt,p){
     p=p||{};const l=p.listen||0,sc_=p.scare?1:0;
     ears.forEach((e,i)=>{const s=i?1:-1;e.rotation.z=lerp(s*-.55,s*.02,Math.max(l,sc_))+Math.sin(t*9+i*2)*.03*l;e.rotation.y=Math.sin(t*2.3+i*3)*.5*l;const k=1+Math.sin(t*7)*.06*l+sc_*.1;e.userData.dish.scale.set(.8*k,1.1*k,1)});
     head.rotation.y=Math.sin(t*1.7)*.45*(l?1:.2)*(1-sc_);head.rotation.z=Math.sin(t*1.1)*.15*(1-sc_);head.rotation.x=sc_*-.15;
@@ -345,7 +345,7 @@ const MOLA=(function(){
     e.add(KIT.tube([[0,0,0],[s*.1,.28,0],[s*.26,.4,0],[s*.42,.26,.02],[s*.46,.06,.04]],.05,s<0?red:purple,20,8));e.add(at(sph(.055,gold,12,10),s*.47,.01,.045));return e});
   const hands=[-1,1].map(s=>{const l=KIT.limb(g,.3,.3,.014,mIron,.022),h=at(KIT.ball(.075,mat(0xf4f0e6),1,1.15,.7),0,0,0);g.add(h);return{l,h,s}});
   const A=new THREE.Vector3(),Tg=new THREE.Vector3(),Bd=new THREE.Vector3();
-  const m={group:g,head,update(t,dt,p){
+  const m={group:g,head,kind:'mola',parts:{lid,crank,hands,eyes,mouth,ears},update(t,dt,p){
     p=p||{};const sc_=p.scare?1:0,open=sc_?1:(p.open||0),ext=sc_?.95:(p.ext||0),shake=p.shake||0;
     lid.rotation.x=-open*2.2-(shake>.6?Math.abs(Math.sin(t*19))*.14*shake:0);
     crank.rotation.x=p.crank||0;

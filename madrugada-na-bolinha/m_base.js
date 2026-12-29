@@ -306,7 +306,7 @@ const MAESTRO=(function(){
     f.add(at(KIT.ball(.085,dark,1,.62,1.7),0,0,.03));f.add(at(box(.1,.05,.1,dark),0,-.03,-.08));
     f.add(KIT.tube([[0,0,.14],[0,.005,.24],[0,.07,.29],[0,.12,.25]],.022,dark,12,7));f.add(at(sph(.028,brass,8,6),0,.125,.25));f.add(at(KIT.ball(.05,shirt,1.1,.5,1),0,.05,.03));return f})()}));
   const A=new THREE.Vector3(),Tg=new THREE.Vector3(),Bd=new THREE.Vector3();
-  const m={group:g,head,update(t,dt,p){
+  const m={group:g,head,kind:'maestro',parts:{body,arms,legs,baton,grin,hat,halo,core},update(t,dt,p){
     p=p||{};const sc_=p.scare?1:0,w=p.walk||0,ph=p.phase||0,chase=p.chase||0;
     body.rotation.x=chase*.16+sc_*.1;body.position.y=Math.abs(Math.cos(ph))*.05*w;
     legs.forEach(q=>{const u=ph+(q.s>0?Math.PI:0),sw=Math.sin(u)*.42*w,lift=Math.max(0,Math.cos(u))*.2*w;
@@ -359,7 +359,7 @@ function makeGuest(k){
   /* poses: [mão esq, mão dir, inclinação da cabeça] */
   const P=[[[-.38,.85,.1],[.5,1.85,.12],.25],[[-.22,1.35,.62],[.22,1.35,.62],0],[[-.11,1.56,.22],[.11,1.56,.22],-.42],[[-.3,.82,.05],[.12,1.42,.68],.5],[[-.66,1.5,.05],[.66,1.5,.05],-.2]];
   const A=new THREE.Vector3(),Tg=new THREE.Vector3(),Bd=new THREE.Vector3();let cur=-1;
-  const m={group:g,head,pose(i){cur=i;const q=P[i];arms.forEach((a,j)=>{A.set(a.s*.21,1.3,0);Tg.fromArray(q[j]);Bd.set(a.s,-1,-.4);a.l.set(A,Tg,Bd);a.h.position.copy(a.l.end)});head.rotation.z=q[2]},
+  const m={group:g,head,kind:'convidado',k,parts:{arms,eyes,mouth,smile,lips,hat},pose(i){cur=i;const q=P[i];arms.forEach((a,j)=>{A.set(a.s*.21,1.3,0);Tg.fromArray(q[j]);Bd.set(a.s,-1,-.4);a.l.set(A,Tg,Bd);a.h.position.copy(a.l.end)});head.rotation.z=q[2]},
     update(t,dt,p){p=p||{};if(p.scare){if(cur!==1)m.pose(1);head.rotation.z=Math.sin(t*30)*.2;mouth.scale.set(1.3,.9+Math.sin(t*36)*.15,.3);smile.visible=lips.visible=false}else{mouth.scale.set(1,.05,.3);smile.visible=lips.visible=true}
       eyes.forEach(e=>{e.userData.s.material.opacity=p.scare?.9:(p.near||0)*.7;e.visible=p.scare||p.near>.1})}};
   m.pose(k);return m;
@@ -367,7 +367,7 @@ function makeGuest(k){
 const GUEST=[0,1,2].map(makeGuest);
 [MAESTRO,...GUEST].forEach(m=>{ALL_MODELS.push(m);m.group.visible=false;scene.add(m.group)});
 JUMP_DEF.maestro={m:()=>MAESTRO,sfx:'scareB',dur:1.9,rise:.3,d0:3.2,d1:.95,hy:-.04,fy:-2.4,col:0xff4a2a,zoom:9,pose:()=>({scare:1})};
-JUMP_DEF.convidado={m:()=>GUEST[0],sfx:'scareR',dur:1.6,rise:.1,d0:2.0,d1:.7,hy:-.02,fy:-1.66,col:0xc8d8ff,zoom:10,pose:()=>({scare:1})};
+JUMP_DEF.convidado={m:()=>GUEST[V.lastG||0],sfx:'scareR',dur:1.6,rise:.1,d0:2.0,d1:.7,hy:-.02,fy:-1.66,col:0xc8d8ff,zoom:10,pose:()=>({scare:1})};
 DEATH_TXT.maestro='O Maestro pegou você. Fique fora do facho de luz dele. Se ele te vir, quebre a linha de visão e entre num armário.';
 DEATH_TXT.convidado='Um convidado chegou perto. Eles só andam quando você não está olhando.';
 /* facho de visão no chão */
@@ -468,7 +468,7 @@ function updGuests(dt){
       if(q.seen){q.seen=false;GUEST[i].pose(Math.floor(Math.random()*5))}
       if(follow(q,V.x,V.z,1.35+V.lights*.18,dt)){q.ry=Math.atan2(q.dx,q.dz);q.sfx=(q.sfx||0)-dt;if(q.sfx<=0&&d<10){q.sfx=.5;SFX.click()}}
     }else if(obs){if(!q.seen){q.seen=true;q.ry=Math.atan2(V.x-q.x,V.z-q.z);if(d<7)SFX.creak(0)}}
-    if(d<.85&&!V.hidden&&!ADM.fzEn){jumpscare('convidado')}
+    if(d<.85&&!V.hidden&&!ADM.fzEn){V.lastG=i;jumpscare('convidado')}
   });
 }
 /* ---------- painel de ADM ---------- */
@@ -593,7 +593,7 @@ regSet('basement',{
     sight.position.set(M_.x,.07,M_.z);sight.rotation.z=Math.atan2(M_.dx,M_.dz);coneM.color.setHex&&coneM.color.setHex(chase?0xff2a2a:M_.see>.3?0xff9a2a:0xffd86a);coneM.opacity=chase?.3:.17;
     headL.position.set(M_.x+M_.dx*.4,2.4,M_.z+M_.dz*.4);headL.color.setHex&&headL.color.setHex(chase?0xff3020:0xffd060);
     let nearG=0;
-    V.G.forEach((q,i)=>{const g=GUEST[i].group;g.visible=q.on;if(!q.on)return;g.position.set(q.x,0,q.z);g.rotation.y=q.ry;const d=Math.hypot(q.x-V.x,q.z-V.z),n=clamp((7-d)/5,0,1);if(!q.seen)nearG=Math.max(nearG,n);GUEST[i].update(time,dt,{near:n})});
+    V.G.forEach((q,i)=>{const g=GUEST[i].group;g.visible=q.on;if(!q.on)return;g.position.set(q.x,0,q.z);g.rotation.y=q.ry;const d=Math.hypot(q.x-V.x,q.z-V.z),n=clamp((7-d)/5,0,1);if(!q.seen)nearG=Math.max(nearG,n);GUEST[i].update(time,dt,{near:n,seen:q.seen})});
     mapT-=dt;if(mapT<=0){mapT=.2;drawMap()}
     $('bsL').textContent=V.lights+'/3';$('bsBox').textContent=V.hasKey?'sim':'não';$('bsBat').style.width=(V.bat*100).toFixed(0)+'%';
     const a=target(),ab=$('bsAct'),lab=a?a.t:'Agir (E)';if(ab.textContent!==lab)ab.textContent=lab;
