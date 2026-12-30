@@ -153,7 +153,7 @@ function buildTeia(){
   fuse(g);finishModel(g);
   g.visible=false;thread.visible=false;
   return{
-    group:g,thread,irisM,eyeM,
+    group:g,thread,irisM,eyeM,parts:{legs,fangs,hatP},
     update(t,dt,p){
       const scr=p.scratch||0,sk=p.shock||0;
       legs.forEach(l=>{

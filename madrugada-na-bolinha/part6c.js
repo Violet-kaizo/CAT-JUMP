@@ -341,7 +341,7 @@ const JUMP_DEF={
 const JS_VEC=new THREE.Vector3();
 /* no susto, Jorjão e Queijinho encolhem e chegam mais perto: mesma imagem na tela, sem a mesa na frente */
 var JSCALED=null;
-function jumpReset(){if(JSCALED){JSCALED.scale.setScalar(JSCALED.userData.js0||1);JSCALED=null}}
+function jumpReset(){if(JSCALED){JSCALED.rotation.order='XYZ';JSCALED.scale.setScalar(JSCALED.userData.js0||1);JSCALED=null}}
 function jumpscare(who,preview){
   const def=JUMP_DEF[who];
   if(S.mode==='jump'||!def)return;
@@ -367,6 +367,14 @@ function updateJump(dt){
   g.visible=true;g.rotation.set(0,Math.atan2(p[0]-px,p[2]-pz),0);
   const sc=def.sc||1;if(def.sc){if(JSCALED!==g){g.userData.js0=g.scale.x;JSCALED=g}g.scale.setScalar(sc)}
   g.position.set(px+jit,p[1]+def.fy,pz);
+  /* coreografia própria: {x,y,z,rx,ry,rz,s} em relação à câmera */
+  const mv=def.move?def.move(j.t):null;
+  if(mv){
+    if(JSCALED!==g){g.userData.js0=g.scale.x;JSCALED=g}
+    g.scale.setScalar((def.sc||g.userData.js0||1)*(mv.s||1));
+    g.rotation.order='YXZ';g.rotation.x=mv.rx||0;g.rotation.y+=mv.ry||0;g.rotation.z=mv.rz||0;
+  }
+  if(def.cues){if(j.cue===undefined)j.cue=0;while(j.cue<def.cues.length&&j.t>=def.cues[j.cue][0]){def.cues[j.cue][1]();j.cue++}}
   model.update(time,dt,def.pose(j.t,k));
   /* alinha a cabeça à altura dos olhos da câmera, onde quer que o modelo termine */
   if(g.updateMatrixWorld&&model.head&&model.head.getWorldPosition){
@@ -380,6 +388,13 @@ function updateJump(dt){
         const hl=Math.hypot(d[0],d[2])||1,hx=d[0]/hl,hz=d[2]/hl;
         const off=lerp(def.hd0,def.hd1,k)*sc-((JS_VEC.x-p[0])*hx+(JS_VEC.z-p[2])*hz);
         g.position.x+=hx*off;g.position.z+=hz*off;
+      }
+      if(mv){
+        const hl=Math.hypot(d[0],d[2])||1,fx=d[0]/hl,fz=d[2]/hl,rx=-fz,rz=fx;
+        g.updateMatrixWorld(true);model.head.getWorldPosition(JS_VEC);
+        const lat=(JS_VEC.x-p[0])*rx+(JS_VEC.z-p[2])*rz;
+        g.position.x+=rx*((mv.x||0)-lat)-fx*(mv.z||0)+jit;g.position.z+=rz*((mv.x||0)-lat)-fz*(mv.z||0);
+        g.position.y+=mv.y||0;
       }
     }catch(e){}
   }

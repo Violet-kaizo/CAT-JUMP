@@ -168,7 +168,7 @@ function buildQueijinho(){
   fuse(g);finishModel(g);
   const gaze=makeGaze(),st={crouch:0,reach:0,hiss:0,leap:0,walk:0,ph:0,hy:0,hx:0,lean:0},back=new THREE.Vector3(0,0,-1),dir=new THREE.Vector3();
   return{
-    group:g,head,glows,eyeM,
+    group:g,head,glows,eyeM,parts:{B,armS,ears,jaw,tail:tailB},
     update(t,dt,p){
       const fl=p.flinch||0,sc=p.scare||0;
       st.crouch=dmp(st.crouch,dv(p.crouch,0),8,dt);
