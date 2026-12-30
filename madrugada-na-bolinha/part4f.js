@@ -3,7 +3,8 @@ TEX.bossfur=canvasTex(256,256,(g,w,h)=>{
   const r=mulberry(101);
   g.fillStyle='#b9ad92';g.fillRect(0,0,w,h);
   const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(10,8,6,.55)');gr.addColorStop(.5,'rgba(10,8,6,.1)');gr.addColorStop(1,'rgba(10,8,6,.6)');g.fillStyle=gr;g.fillRect(0,0,w,h);
-  for(let i=0;i<9;i++){g.fillStyle='rgba('+(110+r()*40|0)+',22,22,'+(.45+r()*.35)+')';g.beginPath();g.ellipse(r()*w,r()*h,14+r()*34,10+r()*24,r()*3,0,TAU);g.fill()}
+  for(let i=0;i<7;i++){const x=r()*w,y=r()*h,s=26+r()*34;g.fillStyle='hsl('+(18+r()*20)+',34%,'+(28+r()*26)+'%)';g.fillRect(x,y,s,s*.8);g.strokeStyle='rgba(240,228,196,.75)';g.lineWidth=2;g.setLineDash([5,4]);g.strokeRect(x+3,y+3,s-6,s*.8-6);g.setLineDash([])}
+  for(let i=0;i<4;i++){const x=r()*w,y=r()*h,s=8+r()*20,q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,'rgba(96,12,14,.8)');q.addColorStop(1,'rgba(96,12,14,0)');g.fillStyle=q;g.fillRect(x-s,y-s,s*2,s*2)}
   for(let i=0;i<1600;i++){const x=r()*w,y=r()*h,a=1.4+r()*.3,l=4+r()*8;g.strokeStyle='rgba('+(r()<.5?'20,14,10':'235,225,200')+','+(.12+r()*.2)+')';g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
   for(let i=0;i<7;i++){g.strokeStyle='rgba(30,20,15,.8)';g.lineWidth=2;const x=r()*w,y=r()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+r()*60-30,y+30+r()*30);g.stroke();
     for(let k=0;k<5;k++){g.beginPath();g.moveTo(x+k*6-12,y+k*6);g.lineTo(x+k*6-8,y+k*6+8);g.stroke()}}

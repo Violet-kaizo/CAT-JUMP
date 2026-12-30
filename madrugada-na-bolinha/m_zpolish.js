@@ -18,7 +18,7 @@ const wear=canvasTex(128,128,(g,w,h)=>{
   g.strokeStyle='rgba(30,20,14,.3)';g.lineWidth=1;for(let i=0;i<22;i++){const x=KIT.R()*w,y=KIT.R()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(KIT.R()-.5)*22,y+(KIT.R()-.5)*9);g.stroke()}
 });
 wear.encoding=THREE.sRGBEncoding;
-const RIM='float rimF=pow(1.0-clamp(dot(normalize(vViewPosition),normal),0.0,1.0),2.6);\ngl_FragColor.rgb+=vec3(.6,.75,1.5)*rimF*(gl_FragColor.rgb*.85+.014);\n#include <tonemapping_fragment>';
+const RIM='vec3 upV=normalize(viewMatrix[1].xyz);float upF=dot(normal,upV);gl_FragColor.rgb*=1.0-.34*clamp(-upF,0.0,1.0)+.07*clamp(upF,0.0,1.0);\nfloat rimF=pow(1.0-clamp(dot(normalize(vViewPosition),normal),0.0,1.0),2.6);\ngl_FragColor.rgb+=vec3(.6,.75,1.5)*rimF*(gl_FragColor.rgb*.85+.014);\ngl_FragColor.rgb+=vec3(1.3,.55,.25)*rimF*clamp(-normal.x,0.0,1.0)*(gl_FragColor.rgb*.7+.01);\n#include <tonemapping_fragment>';
 const rim=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',RIM)};
 const done=new Set();
 function mat_(m){

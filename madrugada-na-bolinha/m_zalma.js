@@ -288,7 +288,7 @@ ALMA.bolinhao=function(m){
   const bg=new THREE.PlaneGeometry(.78,.44,8,3),bp=bg.attributes.position;
   for(let i=0;i<bp.count;i++){const x=bp.getX(i),y=bp.getY(i);bp.setZ(i,-x*x*1.15-Math.max(0,y)*.25);if(y<0)bp.setY(i,y+x*x*.45)}
   bg.computeVertexNormals();
-  const bib=group(spine,0,1.05,.75),bm=new THREE.Mesh(bg,new THREE.MeshStandardMaterial({map:bibT,roughness:.85,side:THREE.DoubleSide}));bm.position.y=-.2;bm.castShadow=true;bib.add(bm);
+  const bib=group(spine,0,.86,.74);bib.scale.setScalar(.66);const bm=new THREE.Mesh(bg,new THREE.MeshStandardMaterial({map:bibT,roughness:.85,side:THREE.DoubleSide}));bm.position.y=-.2;bm.castShadow=true;bib.add(bm);
   /* língua pendurada */
   const tongue=group(head,.06,-.135,.4),seg=[];let par=tongue;
   for(let i=0;i<3;i++){const s=group(par,0,i?-.085:0,0);put(s,KIT.ball(.062,pink,1.1-i*.12,1,.3),0,-.043,0);seg.push(s);par=s}
